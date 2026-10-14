@@ -65,7 +65,7 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td :data-trace="orderTraceKey(o.status)" data-testid="status-cell">{{ o.status }}</td>
             </tr>
           </tbody>
         </table>
@@ -85,6 +85,7 @@ import { computed, onMounted, ref } from 'vue';
 import { fetchAccount, fetchOrders, fetchPositions } from '../api/client';
 import { useAuthStore } from '../stores/auth';
 import { isOwnOrder, orderOwnerName } from '../utils/orderOwner';
+import { orderTraceKey } from '../demo/codeTrace.js';
 import BackendStoryPanel from '../components/BackendStoryPanel.vue';
 
 const auth = useAuthStore();

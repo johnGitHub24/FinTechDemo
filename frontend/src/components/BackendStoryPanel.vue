@@ -100,13 +100,26 @@
       <p><code>Job</code> 不進公式。釘住不改真實 health。</p>
     </aside>
 
-    <h4 class="story-sub">訂單狀態機</h4>
+    <h4 class="story-sub">
+      訂單狀態機
+      <label class="trace-toggle" title="滑過狀態／按鈕顯示程式進入點與呼叫鏈">
+        <input
+          type="checkbox"
+          data-testid="toggle-trace"
+          :checked="traceStore.state.enabled"
+          @change="traceStore.setEnabled($event.target.checked)"
+        />
+        顯示呼叫鏈
+      </label>
+    </h4>
     <div class="stage-row order-state-row">
       <span
         v-for="st in orderStates"
         :key="st"
         class="order-state-chip"
         :class="[`st-${st}`, { active: currentOrderStatus === st }]"
+        :data-trace="orderTraceKey(st)"
+        :data-testid="`state-chip-${st}`"
       >{{ st }}</span>
     </div>
     <aside class="story-note">
@@ -114,7 +127,7 @@
       <ul>
         <li><strong>PENDING</strong>：已建立，尚未成交／取消（藍）</li>
         <li><strong>ACCEPTED</strong>：點「成交」且 Risk 通過 → 接受（青）</li>
-        <li><strong>REJECTED</strong>：成交時風控拒絕（紅）</li>
+        <li><strong>REJECTED</strong>：成交時風控拒絕，或 SELL 持倉不足／沒持倉（紅）</li>
         <li><strong>CANCELLED</strong>：使用者取消或排程逾時取消（靛）</li>
       </ul>
       <p>與部署階梯無關：訂單狀態跟<strong>這一筆業務結果</strong>；S 階跟<strong>哪些服務在跑</strong>。目前態會高亮放大。</p>
@@ -127,9 +140,12 @@
  * 【職責】展演用後端過程儀表板：PROCESS FLOW／服務燈／S 階／訂單狀態。
  * 【頁面角色】嵌在 Trade／Portal，不另開路由。
  * 【與後端關係】讀 demoTrace（經 API client）與 GET /api/demo/topology。
+ * 【hover】狀態 chip 帶 data-trace，滑過看「哪些入口會把單子推到這個狀態」；開關存在 codeTrace store。
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useDemoStoryStore } from '../stores/demoStory';
+import { useCodeTraceStore } from '../stores/codeTrace';
+import { ORDER_STATUSES, orderTraceKey } from '../demo/codeTrace.js';
 import { inferStage } from '../demo/inferStage.js';
 import { isK8sFrontendMode } from '../config/demoLinks';
 import { getK8sGatewayPfPort } from '../config/serviceStatusMode';
@@ -138,7 +154,8 @@ const story = useDemoStoryStore();
 const k8sMode = computed(() => isK8sFrontendMode());
 const k8sPfPort = computed(() => getK8sGatewayPfPort());
 const stages = ['S1', 'S2', 'S3'];
-const orderStates = ['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED'];
+const orderStates = ORDER_STATUSES;
+const traceStore = useCodeTraceStore();
 const topoRefreshing = ref(false);
 const topoDone = ref(false);
 const topoHint = ref('');

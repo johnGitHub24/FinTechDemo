@@ -1,5 +1,5 @@
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'trace-on': traceStore.state.enabled }">
     <nav v-if="auth.isLoggedIn" class="app-nav">
       <span class="brand">FinTech<span>Demo</span></span>
       <router-link to="/trade">交易前台</router-link>
@@ -39,6 +39,8 @@
     <main class="page">
       <router-view />
     </main>
+
+    <CodeTraceTip />
   </div>
 </template>
 
@@ -55,8 +57,11 @@ import { navDemoButtons } from './config/demoLinks';
 import { goSpa, openDemoPanel, openExternal } from './utils/demoNav';
 import DockerDesktopReminder from './components/DockerDesktopReminder.vue';
 import DemoShortcutsPanel from './components/DemoShortcutsPanel.vue';
+import CodeTraceTip from './components/CodeTraceTip.vue';
+import { useCodeTraceStore } from './stores/codeTrace';
 
 const auth = useAuthStore();
+const traceStore = useCodeTraceStore();
 const router = useRouter();
 const demoPanel = ref(null);
 const navMsg = ref('');

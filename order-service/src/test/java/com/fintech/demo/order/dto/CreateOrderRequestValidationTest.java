@@ -67,13 +67,36 @@ class CreateOrderRequestValidationTest {
     }
 
     /**
-     * CASE ORDER-004：quantity &lt; 1 有違規。
+     * CASE ORDER-004：quantity &lt; 1 有違規，訊息為欄位直寫的自訂文案。
      */
     @Test
     void ORDER_004_invalidQuantity_hasViolation() {
         CreateOrderRequest request = valid();
         request.setQuantity(0);
         Set<ConstraintViolation<CreateOrderRequest>> violations = validator.validate(request);
-        assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("quantity"));
+        assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("quantity")
+                && v.getMessage().equals("數量至少 1 股"));
+    }
+
+    /**
+     * CASE ORDER-012：symbol 格式不符 {@code @ValidSymbol} 有違規，訊息取自 ValidationMessages.properties；
+     * 空白只回 {@code @NotBlank} 一條，不與自訂規則重複；小寫合法（服務層轉大寫）。
+     */
+    @Test
+    void ORDER_012_invalidSymbol_hasCustomViolation() {
+        CreateOrderRequest request = valid();
+        request.setSymbol("2330");
+        Set<ConstraintViolation<CreateOrderRequest>> violations = validator.validate(request);
+        assertThat(violations).singleElement().satisfies(v -> {
+            assertThat(v.getPropertyPath().toString()).isEqualTo("symbol");
+            assertThat(v.getMessage()).isEqualTo("股票代號須為 1～5 個英文字母");
+        });
+
+        request.setSymbol(" ");
+        assertThat(validator.validate(request)).singleElement()
+                .satisfies(v -> assertThat(v.getMessage()).isEqualTo("請輸入股票代號"));
+
+        request.setSymbol("aapl");
+        assertThat(validator.validate(request)).isEmpty();
     }
 }

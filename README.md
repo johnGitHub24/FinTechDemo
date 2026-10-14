@@ -48,7 +48,8 @@ cd ..\EngineeringOS\eos-minimal\hooks
 | 文件 | 說明 |
 |------|------|
 | [FinTechDemo-SPEC.md](FinTechDemo-SPEC.md) | **主規格（權威）** |
-| [docs/index.html](docs/index.html) | 學習書櫃（本專案唯一 HTML 入口） |
+| [docs/index.html](docs/index.html) | 學習書櫃（本專案唯一 HTML 入口；可直接雙擊開） |
+| [docs/manual/操作手冊.html](docs/manual/操作手冊.html) | **操作手冊**（自動截圖＋編號標註＋導覽圖；[Markdown 版](docs/manual/操作手冊.md)）· 重產 `.\docs\run-manual.ps1 -Open` |
 | [docs/文件完整度.md](docs/文件完整度.md) | **文件地圖／單一真相／勿重複維護** |
 | [scripts/README.md](scripts/README.md) | Pure check／bootRun |
 | [demo/README.md](demo/README.md) | Demo（可選）· `platform-run.properties` |

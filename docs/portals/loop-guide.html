@@ -216,7 +216,7 @@ flowchart TD
       <ol class="steps">
         <li>確認引擎：<code>docker info</code>（必須看到 Server Version）。</li>
         <li>建並起核心服務：
-<pre>cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+<pre># 在 FinTechDemo 專案根執行（docs\ 的上一層）
 docker compose up -d --build
 docker compose ps</pre>
         </li>
@@ -249,7 +249,8 @@ sequenceDiagram
 docker info
 
 # 1) 重建／修復 kind（叢集名 trading-local）
-$Kind = "D:\SouceDemo\RemoteSpringBoot\TradingKubernetes\tools\kind.exe"
+# 在 FinTechDemo 專案根執行（docs\ 的上一層）
+$Kind = (Resolve-Path ..\TradingKubernetes\tools\kind.exe).Path   # 與 TradingKubernetes 同層
 & $Kind delete cluster --name trading-local
 & $Kind create cluster --name trading-local
 & $Kind export kubeconfig --name trading-local
@@ -258,7 +259,7 @@ kubectl get --raw=/readyz
 kubectl get nodes   # STATUS 必須 Ready
 
 # 2) 映像（若 compose 已 build 過可跳過 docker build）
-cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+# 在 FinTechDemo 專案根執行（docs\ 的上一層）
 # docker build --build-arg MODULE=gateway -t fintech-demo/gateway:local .
 # … order-service / risk-service / account-service …
 
@@ -336,7 +337,7 @@ kubectl -n fintech-demo port-forward svc/gateway 18080:8080
 Invoke-WebRequest http://127.0.0.1:18080/actuator/health -UseBasicParsing</pre>
 
       <h3>4) Compose 對照（分散式 Demo）</h3>
-<pre>cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+<pre># 在 FinTechDemo 專案根執行（docs\ 的上一層）
 docker compose ps
 .\scripts\verify-pipeline.ps1 -Smoke
 # 通過：各服務 health UP</pre>
@@ -469,7 +470,7 @@ kubectl config current-context
 kubectl get nodes
 kubectl get --raw=/readyz
 kubectl -n fintech-demo get pods
-docker compose -f D:\SouceDemo\RemoteSpringBoot\FinTechDemo\docker-compose.yml ps</pre>
+docker compose -f .\docker-compose.yml ps   # 專案根執行</pre>
       <div class="gate">本頁＝通用解法；完整指令見「驗證指令」分頁。細節另見 <code>K8s跑通與驗證技巧.md</code>、<code>上線部署階段層次.html</code>。</div>
     </section>
   </main>

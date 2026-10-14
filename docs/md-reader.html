@@ -262,6 +262,20 @@
       actionsEl.appendChild(share);
 
       history.replaceState(null, "", "md-reader.html?id=" + item.id);
+
+      // 【技巧】讀不到 MD 源稿時退回同篇靜態 HTML（內容由 generate-docs-html 從同一份源稿產生）：
+      //   file:// → 瀏覽器禁止 fetch（CORS）；_md/ 為本機源稿（gitignore），clone 下來的機器沒有
+      function showHtmlFallback(reason) {
+        if (!item.html) return false;
+        bodyEl.innerHTML =
+          '<div class="gate warn">' + reason + "，以下為同篇靜態 HTML。</div>" +
+          '<iframe src="' + escapeHtml(encodeURI(item.html)) + '" title="' + escapeHtml(item.title) + '"' +
+          ' style="width:100%;height:78vh;border:1px solid #cbd5e1;border-radius:8px;background:#fff"></iframe>';
+        return true;
+      }
+
+      if (location.protocol === "file:" && showHtmlFallback("雙擊開啟（file://）無法即時讀 .md")) return;
+
       bodyEl.innerHTML = '<div class="gate">載入中…</div>';
 
       fetch(encodeURI(item.path))
@@ -276,9 +290,11 @@
           enhanceMermaid(bodyEl);
         })
         .catch(function (err) {
+          if (showHtmlFallback("本機沒有 MD 源稿 <code>docs/" + escapeHtml(item.path) + "</code>（" +
+              escapeHtml(String(err.message || err)) + "）")) return;
           bodyEl.innerHTML =
             '<div class="gate bad"><strong>無法載入</strong>：' + escapeHtml(String(err.message || err)) + "</div>" +
-            '<div class="gate warn">請執行 <code>.\\scripts\\serve-docs.ps1</code>，再開 ' +
+            '<div class="gate warn">請執行 <code>.\\docs\\tools\\serve-docs.ps1</code>，再開 ' +
             "<code>http://127.0.0.1:5500/docs/md-reader.html?id=" + escapeHtml(item.id) + "</code></div>";
         });
     }

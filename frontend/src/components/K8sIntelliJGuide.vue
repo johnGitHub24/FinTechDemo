@@ -365,7 +365,7 @@
     <p class="muted small"><strong>File → Settings → Plugins</strong> → 搜尋 <strong>Kubernetes</strong> → Installed 且 Enabled。</p>
 
     <h4 class="observe-h3">步驟 2 · 設 kubeconfig（最重要）</h4>
-    <p class="muted small"><strong>Settings → Build, Execution, Deployment → Kubernetes</strong> → Kubeconfig 按 <strong>+</strong>：</p>
+    <p class="muted small"><strong>Settings → Build, Execution, Deployment → Kubernetes</strong> → Kubeconfig 按 <strong>+</strong>，貼上本機完整路徑（在專案根 PowerShell 執行下行，路徑會進剪貼簿）：</p>
     <div class="observe-cmd-row">
       <code class="observe-cmd">{{ kubeConfigAbsHint }}</code>
       <button type="button" class="secondary sm" @click="copyText(kubeConfigAbsHint)">複製</button>
@@ -454,7 +454,8 @@ const dockerDesktopTabCompare = [
 ];
 
 const kubeConfigHint = '.\\demo\\.tools\\kubeconfig-kind-trading-local';
-const kubeConfigAbsHint = 'D:\\SouceDemo\\RemoteSpringBoot\\FinTechDemo\\demo\\.tools\\kubeconfig-kind-trading-local';
+// IntelliJ 欄位要完整路徑，但每台機器專案位置不同：給「在專案根算出完整路徑並複製」的指令，不寫死磁碟路徑
+const kubeConfigAbsHint = '(Resolve-Path .\\demo\\.tools\\kubeconfig-kind-trading-local).Path | Set-Clipboard';
 
 const intellijPluginCompare = [
   { where: 'Services → Docker', can: '✗ 只有 Images／Containers，沒有 context' },
@@ -464,8 +465,7 @@ const intellijPluginCompare = [
 ];
 
 const intellijVerifyCmds = [
-  { cmd: 'cd D:\\SouceDemo\\RemoteSpringBoot\\FinTechDemo', hint: '專案根' },
-  { cmd: '$env:KUBECONFIG = ".\\demo\\.tools\\kubeconfig-kind-trading-local"', hint: '新 PowerShell 先設' },
+  { cmd: '$env:KUBECONFIG = ".\\demo\\.tools\\kubeconfig-kind-trading-local"', hint: '在 FinTechDemo 專案根開新 PowerShell 先設' },
   { cmd: 'kubectl config use-context kind-trading-local', hint: '切 context' },
   { cmd: 'kubectl -n fintech-demo get pods', hint: '四行 Running 1/1 = 叢集 OK' }
 ];

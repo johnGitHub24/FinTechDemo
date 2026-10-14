@@ -35,7 +35,18 @@ public class OrderController {
         this.currentUserService = currentUserService;
     }
 
-    /** 【職責】下單。【技巧】{@code @Valid} 觸發 Bean Validation。【概念】201 Created 表示資源已建立。 */
+    /**
+     * 【職責】下單。
+     * <p>【技巧】兩個參數註解各管一層，擋下的錯誤不同：
+     * <ul>
+     *   <li>{@code @RequestBody}（預設 {@code required = true}）：JSON → DTO。整個 body 沒傳或 JSON 壞掉，
+     *       在這一步就丟 {@code HttpMessageNotReadableException}，還輪不到 {@code @Valid}。</li>
+     *   <li>{@code @Valid}：只是「開關」，觸發 Bean Validation；真正規則寫在 {@link CreateOrderRequest} 欄位上
+     *       （{@code @NotBlank}／{@code @Min}…）。欄位不合法時丟 {@code MethodArgumentNotValidException}，
+     *       由 {@code GlobalExceptionHandler#validation} 轉成 400。</li>
+     * </ul>
+     * <p>【概念】201 Created 表示資源已建立；格式驗證在進入 {@code tradingService} 前就擋下，業務層只處理合法輸入。
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse create(@Valid @RequestBody CreateOrderRequest request) {

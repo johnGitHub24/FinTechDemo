@@ -89,7 +89,12 @@ public class AccountQueryService {
         return list;
     }
 
-    /** 入帳後清除 account／positions 快取。 */
+    /**
+     * 【職責】入帳後清除 account／positions 快取。
+     * <p>【技巧】與 get／put 一樣 Redis 失敗只記 warn：呼叫端（apply-trade）在帳本交易 commit 之後才 evict，
+     * 這裡若丟例外，帳已扣但 order-service 收到失敗、訂單留在 PENDING，重試就會重複扣款。
+     * <p>【概念】快取是加速層，不可讓它的故障回頭破壞帳本與訂單的一致性；最壞情況是讀到 TTL 內的舊值。
+     */
     public void evict(Long userId) {
         if (!redisEnabled || userId == null) {
             return;
@@ -98,9 +103,13 @@ public class AccountQueryService {
         if (redis == null) {
             return;
         }
-        redis.delete(accountKey(userId));
-        redis.delete(positionsKey(userId));
-        log.debug("evicted cache userId={}", userId);
+        try {
+            redis.delete(accountKey(userId));
+            redis.delete(positionsKey(userId));
+            log.debug("evicted cache userId={}", userId);
+        } catch (Exception ex) {
+            log.warn("redis evict failed userId={}: {}", userId, ex.getMessage());
+        }
     }
 
     /**

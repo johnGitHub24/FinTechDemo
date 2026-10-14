@@ -42,9 +42,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -296,5 +298,61 @@ class TradingServiceTest {
         assertThat(positions).hasSize(1);
         assertThat(positions.getFirst().symbol()).isEqualTo("AAPL");
         assertThat(tradingService.symbols()).isNotEmpty();
+    }
+
+    /**
+     * CASE ORDER-009：Given SELL 但完全沒有該標的持倉 When execute Then REJECTED（不再丟例外卡在 PENDING）且現金不變。
+     */
+    @Test
+    void ORDER_009_execute_sellWithoutPosition_shouldMarkRejected() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(trader));
+        OrderEntity sell = order(9L, OrderSide.SELL, "TSLA", OrderStatus.PENDING);
+        when(orderRepository.findByIdAndUserId(9L, 1L)).thenReturn(Optional.of(sell));
+        AccountEntity account = new AccountEntity();
+        account.setUserId(1L);
+        account.setCashBalance(new BigDecimal("5000.00"));
+        when(accountRepository.findByUserId(1L)).thenReturn(Optional.of(account));
+        when(riskClient.check(any())).thenReturn(RiskCheckResponse.ok());
+        when(positionRepository.findByUserIdAndSymbol(1L, "TSLA")).thenReturn(Optional.empty());
+        when(orderRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponse resp = tradingService.execute(1L, 9L);
+
+        assertThat(resp.getStatus()).isEqualTo(OrderStatus.REJECTED);
+        assertThat(account.getCashBalance()).isEqualByComparingTo("5000.00");
+        verify(auditLogRepository).save(argThat(
+                a -> "ORDER_REJECTED".equals(a.getAction()) && "no position to sell".equals(a.getDetail())));
+    }
+
+    /**
+     * CASE ORDER-010：Given 已是終態（CANCELLED／REJECTED）When execute 或 cancel Then 拋 BusinessException，且不呼叫風控。
+     */
+    @Test
+    void ORDER_010_nonPending_cannotExecuteOrCancel() {
+        when(orderRepository.findByIdAndUserId(11L, 1L))
+                .thenReturn(Optional.of(order(11L, OrderSide.BUY, "AAPL", OrderStatus.CANCELLED)));
+        when(orderRepository.findByIdAndUserId(12L, 1L))
+                .thenReturn(Optional.of(order(12L, OrderSide.BUY, "AAPL", OrderStatus.REJECTED)));
+
+        assertThatThrownBy(() -> tradingService.execute(1L, 11L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("only PENDING can execute");
+        assertThatThrownBy(() -> tradingService.cancel(1L, 12L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("only PENDING can cancel");
+        verifyNoInteractions(riskClient);
+    }
+
+    private OrderEntity order(Long id, OrderSide side, String symbol, OrderStatus status) {
+        OrderEntity o = new OrderEntity();
+        o.setId(id);
+        o.setUserId(1L);
+        o.setClientOrderId("C-" + id);
+        o.setSymbol(symbol);
+        o.setSide(side);
+        o.setQuantity(10);
+        o.setPrice(new BigDecimal("100.00"));
+        o.setStatus(status);
+        return o;
     }
 }

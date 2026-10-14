@@ -39,3 +39,8 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// 【技巧】hover 對照表改了就重跑 TRACE-001（不然 Gradle 以為測試是最新的）
+tasks.named('test') {
+    inputs.file(rootProject.file('frontend/public/code-trace.json'))
+}

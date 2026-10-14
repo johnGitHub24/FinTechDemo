@@ -1475,4 +1475,80 @@ button.demo-chip.blocked {
 }
 .blueprint .story-note li { margin: 0.25rem 0; }
 
+/* hover 呼叫鏈（CodeTraceTip；對照表 public/code-trace.json） */
+.trace-on [data-trace] { cursor: help; }
+.trace-on td[data-trace] {
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+}
+.trace-toggle {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.trace-toggle input { margin: 0; }
+.trace-tip {
+  position: fixed;
+  z-index: 1000;
+  width: 460px;
+  max-width: calc(100vw - 16px);
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
+}
+.trace-tip code {
+  font-family: ui-monospace, Consolas, monospace;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.trace-tip-title { font-weight: 600; color: #f8fafc; }
+.trace-tip-title code { color: #5eead4; }
+.trace-tip-zh { margin: 0.3rem 0 0.5rem; color: #cbd5e1; }
+.trace-path + .trace-path {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #334155;
+}
+.trace-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.trace-kind {
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.trace-kind.kind-HTTP { background: #93c5fd; }
+.trace-kind.kind-KAFKA { background: #fcd34d; }
+.trace-kind.kind-SCHEDULED { background: #c4b5fd; }
+.trace-svc { color: #94a3b8; font-size: 0.72rem; }
+.trace-entry-zh { margin: 0.2rem 0 0; color: #cbd5e1; font-size: 0.75rem; }
+.trace-chain { margin: 0.3rem 0 0; padding-left: 1.3rem; }
+.trace-chain li { margin: 0.1rem 0 0.25rem; }
+.trace-hop-zh { margin-left: 5.2rem; color: #94a3b8; font-size: 0.72rem; line-height: 1.35; }
+.trace-layer {
+  display: inline-block;
+  min-width: 5.2rem;
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+.trace-chain li.layer-Controller code { color: #93c5fd; }
+.trace-chain li.layer-Listener code { color: #fcd34d; }
+.trace-chain li.layer-Job code { color: #c4b5fd; }
+.trace-chain li.layer-Client code { color: #f9a8d4; }
+.trace-chain li.layer-Publisher code { color: #fdba74; }
+.trace-chain li.layer-Service code { color: #5eead4; }
+
 

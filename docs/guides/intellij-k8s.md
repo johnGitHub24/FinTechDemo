@@ -32,10 +32,10 @@ Docker Desktop **Kubernetes Panel** 常連 `docker-desktop` 空叢集，**看不
 demo\.tools\kubeconfig-kind-trading-local
 ```
 
-Windows 絕對路徑範例：
+IntelliJ 欄位要本機完整路徑（每台機器不同，勿照抄別人的）。在專案根 PowerShell 執行，完整路徑會進剪貼簿：
 
-```text
-D:\SouceDemo\RemoteSpringBoot\FinTechDemo\demo\.tools\kubeconfig-kind-trading-local
+```powershell
+(Resolve-Path .\demo\.tools\kubeconfig-kind-trading-local).Path | Set-Clipboard
 ```
 
 可一併保留 `C:\Users\<你>\.kube\config`。**Apply → OK**。

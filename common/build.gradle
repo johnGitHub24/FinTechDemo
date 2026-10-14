@@ -3,6 +3,13 @@ plugins {
     id 'java-test-fixtures'
 }
 
+dependencies {
+    // 【技巧】版本由根專案 Spring Boot BOM 管；只給 testFixtures（CodeTraceMap 讀 JSON、反射檢查 Spring 註解）
+    testFixturesImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testFixturesImplementation 'org.springframework:spring-webmvc'
+    testFixturesImplementation 'org.assertj:assertj-core'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

@@ -2,10 +2,9 @@
 
 ## 啟動
 
-先起後端：
+先起後端（在 FinTechDemo 專案根，即本目錄的上一層）：
 
 ```powershell
-cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
 .\gradlew.bat :order-service:bootRun
 ```
 

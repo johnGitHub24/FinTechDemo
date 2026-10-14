@@ -347,8 +347,14 @@ flowchart TB
   </footer>
 
   <script>
+    // 【技巧】隱藏分頁內的圖量不到寬度，一次全畫會排出 translate(NaN)；只畫看得見且未畫過的，切分頁再補畫
+    function renderVisibleMermaid() {
+      const nodes = Array.from(document.querySelectorAll(".mermaid:not([data-processed])"))
+        .filter((n) => n.getClientRects().length > 0);
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
     mermaid.initialize({
-      startOnLoad: true,
+      startOnLoad: false,
       theme: "base",
       securityLevel: "loose",
       themeVariables: {
@@ -384,8 +390,10 @@ flowchart TB
           p.classList.toggle("active", on);
           p.hidden = !on;
         });
+        renderVisibleMermaid();
       });
     });
+    renderVisibleMermaid();
   </script>
 </body>
 </html>

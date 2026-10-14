@@ -1,0 +1,7 @@
+{
+  "clientOrderId": "fixture-order-bad-symbol",
+  "symbol": "2330",
+  "side": "BUY",
+  "quantity": 1,
+  "price": 150.00
+}

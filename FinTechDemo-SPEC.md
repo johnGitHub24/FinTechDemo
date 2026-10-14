@@ -1,7 +1,7 @@
 # FinTechDemo — 規格書（權威）
 
-> **路徑**：`D:\SouceDemo\RemoteSpringBoot\FinTechDemo`  
-> **工程導入**：`D:\SouceDemo\RemoteSpringBoot\EngineeringOS\eos-minimal\`（**HOW_TO_APPLY** — 開發一律走 EOS，勿手搓無規範專案）  
+> **路徑**：本倉根目錄（`FinTechDemo/`）  
+> **工程導入**：`../EngineeringOS/eos-minimal/`（相對本倉根，兩倉同層）（**HOW_TO_APPLY** — 開發一律走 EOS，勿手搓無規範專案）  
 > **公版版本**：eos-minimal @ **0.1.10**（見 `EngineeringOS/eos-minimal/`）  
 > **視覺敘事**：[codeGraphic](docs/portals/codeGraphic.html) · [技術次序與架構為什麼](docs/guides/why.html) · [產品劇情與RBAC](docs/guides/story-rbac.html)
 
@@ -473,8 +473,7 @@ Vue(:5173) → Gateway(:8080) → order(:8081) / risk(:8082) / account(:8084) / 
 | [技術融合對照](docs/guides/fusion.html) | 各運用模組採納技巧 |
 | [architecture](docs/architecture/architecture.html) | 部署／模組職責 |
 | [資料庫設計](docs/architecture/db.html) | ER |
-| [testing](docs/architecture/testing.html) | 測試案例 |
-| [測試與CI](docs/testing.md) | check／pipeline／壓測／觀測 |
+| [testing](docs/architecture/testing.html) | 測試案例（check／pipeline／壓測／觀測） |
 | [驗收清單](docs/驗收清單.md) | loop-engineering 總驗收勾選 |
 | [系統運作藍圖](docs/architecture/系統運作藍圖.md) | 技術棧／Mermaid 圖文（含 Eureka 升級口徑） |
 | [**文件完整度**](docs/文件完整度.md) | 單一真相、K8s／Docker 文件鏈、勿重複維護 |

@@ -47,6 +47,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 【職責】訂單交易核心：建單、Feign 風控、成交、取消、帳本與審計。
@@ -172,16 +173,19 @@ public class TradingService {
             accountRepository.save(account);
             upsertBuyPosition(userId, order);
         } else {
-            PositionEntity pos = positionRepository.findByUserIdAndSymbol(userId, order.getSymbol())
-                    .orElseThrow(() -> new BusinessException("no position to sell"));
-            if (pos.getQuantity() < order.getQuantity()) {
+            // 細節：完全沒持倉與持倉不足同樣落 REJECTED（ORDER-009）；
+            // 過去「沒持倉」丟例外 → 整筆 rollback，訂單卡在 PENDING，只能等排程逾時取消
+            Optional<PositionEntity> held = positionRepository.findByUserIdAndSymbol(userId, order.getSymbol());
+            if (held.map(PositionEntity::getQuantity).orElse(0) < order.getQuantity()) {
+                String reason = held.isEmpty() ? "no position to sell" : "insufficient position";
                 order.setStatus(OrderStatus.REJECTED);
                 orderRepository.save(order);
-                writeAudit(usernameOf(userId), "ORDER_REJECTED", "orders/" + orderId, "insufficient position");
+                writeAudit(usernameOf(userId), "ORDER_REJECTED", "orders/" + orderId, reason);
                 return withTrace(toOrderResponse(order), DemoTraceFactory.forExecute(
                         viaGateway(), order.getId(), order.getStatus().name(), true,
-                        "risk ok; rejected: insufficient position"));
+                        "risk ok; rejected: " + reason));
             }
+            PositionEntity pos = held.get();
             pos.setQuantity(pos.getQuantity() - order.getQuantity());
             positionRepository.save(pos);
             account.setCashBalance(account.getCashBalance().add(notional));
@@ -212,7 +216,7 @@ public class TradingService {
     /**
      * 【職責】取消尚未成交的 PENDING 訂單。
      * <p>【技巧】同樣用狀態 guard，避免取消已 ACCEPTED 的單。
-     * <p>【概念】取消是使用者主動路徑；逾時取消則由 job-service 觸發。
+     * <p>【概念】取消是使用者主動路徑；逾時取消走 StaleOrderService（order 自身排程，或 job-service 遠端觸發）。
      */
     public OrderResponse cancel(Long userId, Long orderId) {
         OrderEntity order = orderRepository.findByIdAndUserId(orderId, userId)
@@ -225,6 +229,16 @@ public class TradingService {
         writeAudit(usernameOf(userId), "ORDER_CANCELLED", "orders/" + orderId, "cancelled by user");
         return withTrace(toOrderResponse(order), DemoTraceFactory.forCancel(
                 viaGateway(), order.getId(), order.getStatus().name()));
+    }
+
+    /**
+     * 【職責】查訂單目前狀態；查無（或非本人）回 empty。
+     * <p>【技巧】唯讀交易、不帶 demoTrace，給 Kafka consumer 在呼叫 execute 前先判斷。
+     * <p>【概念】at-least-once 投遞下，同一筆 order-events 可能晚到或重送；先看狀態再決定要不要成交（KAFKA-001）。
+     */
+    @Transactional(readOnly = true)
+    public Optional<OrderStatus> statusOf(Long userId, Long orderId) {
+        return orderRepository.findByIdAndUserId(orderId, userId).map(OrderEntity::getStatus);
     }
 
     @Transactional(readOnly = true)

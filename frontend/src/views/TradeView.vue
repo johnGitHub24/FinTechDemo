@@ -33,7 +33,7 @@
             <input v-model.number="form.price" type="number" step="0.01" min="0.01" />
           </div>
         </div>
-        <button type="button" @click="submit">送出 PENDING</button>
+        <button type="button" data-trace="action:create" data-testid="btn-create" @click="submit">送出 PENDING</button>
         <p v-if="msg" class="ok">{{ msg }}</p>
         <p v-if="error" class="error">{{ error }}</p>
       </div>
@@ -85,10 +85,23 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td :data-trace="orderTraceKey(o.status)" data-testid="status-cell">{{ o.status }}</td>
               <td>
-                <button v-if="canAct(o)" type="button" @click="exec(o.id)">成交</button>
-                <button v-if="canAct(o)" class="danger" type="button" @click="cxl(o.id)">取消</button>
+                <button
+                  v-if="canAct(o)"
+                  type="button"
+                  data-trace="action:execute"
+                  data-testid="btn-execute"
+                  @click="exec(o.id)"
+                >成交</button>
+                <button
+                  v-if="canAct(o)"
+                  class="danger"
+                  type="button"
+                  data-trace="action:cancel"
+                  data-testid="btn-cancel"
+                  @click="cxl(o.id)"
+                >取消</button>
                 <span v-else class="muted">他人訂單</span>
               </td>
             </tr>
@@ -134,7 +147,7 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td :data-trace="orderTraceKey(o.status)" data-testid="status-cell">{{ o.status }}</td>
             </tr>
           </tbody>
         </table>
@@ -149,11 +162,13 @@
  * 【職責】交易前台，讓登入使用者建立、執行、取消並查看訂單。
  * 【技巧】訂單列表與後台同契約：伺服器分頁、每頁 5；PENDING 另帶 status 篩選。
  * 【概念】壓測後大表不能前端 filter 假分頁，否則與 Portal total 對不齊。
+ * 按鈕與 Status 欄帶 data-trace，滑過顯示程式進入點（CodeTraceTip；對照表 public/code-trace.json）。
  */
 import { computed, onMounted, reactive, ref } from 'vue';
 import { cancelOrder, createOrder, executeOrder, fetchOrders, fetchSymbols } from '../api/client';
 import { useAuthStore } from '../stores/auth';
 import { isOwnOrder, orderOwnerName } from '../utils/orderOwner';
+import { orderTraceKey } from '../demo/codeTrace.js';
 import BackendStoryPanel from '../components/BackendStoryPanel.vue';
 
 /** 與 PortalView 相同，前後台換頁才對得上同一批列。 */

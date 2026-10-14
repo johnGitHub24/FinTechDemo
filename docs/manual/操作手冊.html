@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinTechDemo 操作手冊</title>
+<style>
+:root{--bg:#0f1720;--card:#16212d;--line:#26384a;--fg:#e6edf3;--muted:#8b9cb3;--acc:#4da3ff;--red:#ff3b30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}a{color:var(--acc)}code{background:#0b1218;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.88em}
+header.cover{border-bottom:1px solid var(--line);margin-bottom:16px}header.cover h1{margin:.2em 0 0}.muted{color:var(--muted)}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 20px;margin:16px 0}nav.toc ol ol{font-size:.92em}
+table.acc{border-collapse:collapse;width:100%;margin:8px 0 20px}table.acc td,table.acc th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+#overview{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:20px 0}
+.ov-chapter{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}.ov-ch-title{font-weight:700;margin-bottom:8px}
+.ov-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ov-arrow,.ov-down{color:var(--acc);font-weight:700;font-size:20px}.ov-down{text-align:center;line-height:1.6}
+.ov-node{display:flex;flex-direction:column;width:170px;background:#0b1218;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--fg);font-size:13px}
+.ov-node:hover{border-color:var(--acc)}.ov-node img{width:100%;height:96px;object-fit:cover;object-position:top}.ov-node span{padding:4px 8px}
+.ov-state{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.st-grid{display:flex;align-items:center;gap:14px}.st-arrows{display:flex;flex-direction:column;gap:14px;color:var(--muted);font-size:13px}.st-ends{display:flex;flex-direction:column;gap:8px}
+.st{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff}.st-pending{background:#b7791f}.st-accepted{background:#2f855a}.st-rejected{background:#c53030}.st-cancelled{background:#4a5568}
+.chapter>h2{border-left:5px solid var(--acc);padding-left:10px;margin-top:40px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0}
+.step h3{margin:0 0 4px}.step .no{display:inline-block;background:var(--acc);color:#04111f;border-radius:6px;padding:0 8px;margin-right:8px;font-size:.9em}
+.purpose{color:#c9d6e3}.shot img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+h4{margin:12px 0 4px;color:var(--acc)}ol.callouts{list-style:none;padding-left:0}ol.callouts li{margin:6px 0;display:flex;gap:8px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:24px}
+.case{display:inline-block;background:#0b1218;border:1px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px;margin:2px 0}
+details.trace{margin-top:10px;background:#0b1218;border:1px solid var(--line);border-radius:8px;padding:8px 12px}details.trace summary{cursor:pointer;font-weight:700}
+.tr-path{margin:8px 0}.tr-entry .tag{background:var(--acc);color:#04111f;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px}.zh{color:var(--muted);font-size:13px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:12px}
+</style></head><body><div class="wrap">
+<header class="cover"><h1>FinTechDemo 操作手冊</h1><p class="muted">交易前台 → 風控成交 → 會員後台 → 管理員審計（自動截圖產生）</p>
+<p class="muted">產生時間 2026/10/14 11:17:53 · 環境 <code>http://localhost:5173</code> · 截圖由 <code>docs/run-manual.ps1</code> 自動操作瀏覽器取得</p></header>
+<h2>帳號</h2><table class="acc"><tr><th>帳號</th><th>密碼</th><th>角色</th><th>說明</th></tr><tr><td><code>trader1</code></td><td><code>password</code></td><td>USER</td><td>一般交易員；種子帳戶 85000 TWD、AAPL 100 股</td></tr><tr><td><code>admin</code></td><td><code>password</code></td><td>ADMIN</td><td>全站監察；本人帳戶 100000 TWD、無持倉，多一個「審計」頁</td></tr></table>
+<section id="overview"><h2>導覽圖</h2><p class="muted">依系統功能順序排列；點任一縮圖跳到該步驟說明。</p><div class="ov-chapter"><div class="ov-ch-title">1. 開始之前：登入與系統藍圖</div><div class="ov-steps"><a class="ov-node" href="#step-login"><img src="shots/01-login.png" alt=""><span><b>1.1</b> 登入頁與服務燈號</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-blueprint"><img src="shots/02-blueprint.png" alt=""><span><b>1.2</b> 系統運作藍圖（免登入）</span></a></div></div><div class="ov-down">↓</div><div class="ov-chapter"><div class="ov-ch-title">2. 交易前台（trader1）：一筆訂單的四種命運</div><div class="ov-steps"><a class="ov-node" href="#step-trade-overview"><img src="shots/03-trade-overview.png" alt=""><span><b>2.1</b> 交易前台全貌</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-hover-trace"><img src="shots/04-hover-trace.png" alt=""><span><b>2.2</b> 滑過按鈕看程式進入點（hover 呼叫鏈）</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-create-pending"><img src="shots/05-create-pending.png" alt=""><span><b>2.3</b> 送出 PENDING 訂單</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-execute-accepted"><img src="shots/06-execute-accepted.png" alt=""><span><b>2.4</b> 成交：風控通過 → ACCEPTED</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-execute-rejected"><img src="shots/07-execute-rejected.png" alt=""><span><b>2.5</b> 成交：風控拒絕 → REJECTED</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-cancel"><img src="shots/08-cancel.png" alt=""><span><b>2.6</b> 取消 PENDING → CANCELLED</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-validation-error"><img src="shots/09-validation-error.png" alt=""><span><b>2.7</b> 輸入錯誤時的提示</span></a></div></div><div class="ov-down">↓</div><div class="ov-chapter"><div class="ov-ch-title">3. 會員後台：餘額、持倉、交易歷史</div><div class="ov-steps"><a class="ov-node" href="#step-portal-trader"><img src="shots/10-portal-trader.png" alt=""><span><b>3.1</b> 會員後台（trader1）</span></a></div></div><div class="ov-down">↓</div><div class="ov-chapter"><div class="ov-ch-title">4. 管理員（admin）：全站監察與審計</div><div class="ov-steps"><a class="ov-node" href="#step-admin-trade"><img src="shots/11-admin-trade.png" alt=""><span><b>4.1</b> 管理員的交易前台：全站訂單</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-audit"><img src="shots/12-audit.png" alt=""><span><b>4.2</b> 審計頁（僅 ADMIN）</span></a><span class="ov-arrow">→</span><a class="ov-node" href="#step-portal-admin"><img src="shots/13-portal-admin.png" alt=""><span><b>4.3</b> 管理員的會員後台：本人帳戶 vs 全站歷史</span></a></div></div><div class="ov-state"><div class="ov-ch-title">訂單狀態機（點狀態跳到對應步驟）</div>
+    <div class="st-grid"><a class="st st-pending" href="#step-create-pending">PENDING</a><div class="st-arrows"><span>成交・風控通過 →</span><span>成交・風控拒絕 →</span><span>取消／逾時排程 →</span></div>
+    <div class="st-ends"><a class="st st-accepted" href="#step-execute-accepted">ACCEPTED</a><a class="st st-rejected" href="#step-execute-rejected">REJECTED</a><a class="st st-cancelled" href="#step-cancel">CANCELLED</a></div></div></div></section>
+<nav class="toc"><h2>目錄</h2><ol><li><a href="#ch-start">1. 開始之前：登入與系統藍圖</a><ol><li><a href="#step-login">1.1 登入頁與服務燈號</a></li><li><a href="#step-blueprint">1.2 系統運作藍圖（免登入）</a></li></ol></li><li><a href="#ch-trade">2. 交易前台（trader1）：一筆訂單的四種命運</a><ol><li><a href="#step-trade-overview">2.1 交易前台全貌</a></li><li><a href="#step-hover-trace">2.2 滑過按鈕看程式進入點（hover 呼叫鏈）</a></li><li><a href="#step-create-pending">2.3 送出 PENDING 訂單</a></li><li><a href="#step-execute-accepted">2.4 成交：風控通過 → ACCEPTED</a></li><li><a href="#step-execute-rejected">2.5 成交：風控拒絕 → REJECTED</a></li><li><a href="#step-cancel">2.6 取消 PENDING → CANCELLED</a></li><li><a href="#step-validation-error">2.7 輸入錯誤時的提示</a></li></ol></li><li><a href="#ch-portal">3. 會員後台：餘額、持倉、交易歷史</a><ol><li><a href="#step-portal-trader">3.1 會員後台（trader1）</a></li></ol></li><li><a href="#ch-admin">4. 管理員（admin）：全站監察與審計</a><ol><li><a href="#step-admin-trade">4.1 管理員的交易前台：全站訂單</a></li><li><a href="#step-audit">4.2 審計頁（僅 ADMIN）</a></li><li><a href="#step-portal-admin">4.3 管理員的會員後台：本人帳戶 vs 全站歷史</a></li></ol></li></ol></nav>
+<section class="chapter" id="ch-start"><h2>1. 開始之前：登入與系統藍圖</h2>
+    <article class="step" id="step-login">
+  <h3><span class="no">1.1</span>登入頁與服務燈號</h3>
+  <p class="purpose">所有功能都要先登入（JWT）。登入頁同時是「服務是否就緒」的儀表板：先看燈號，再登入。</p>
+  <a class="shot" href="shots/01-login.png" target="_blank"><img src="shots/01-login.png" alt="登入頁與服務燈號" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>帳號欄：預設帶入 trader1；管理員改填 admin</li><li><span class="num">2</span>密碼欄：兩個種子帳號都是 password；右側眼睛圖示可切換顯示</li><li><span class="num">3</span>登入：成功後回到你原本想去的頁面（預設交易前台）</li><li><span class="num">4</span>服務燈號：Order／Risk／Gateway… 各服務的 health；紅燈代表該服務沒啟動</li><li><span class="num">5</span>系統運作藍圖：不用登入也能看</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>開啟 http://localhost:5173/login</li><li>確認服務燈號為綠色（至少 Order 與 Risk）</li><li>輸入帳號、密碼後按「登入」</li></ol><h4>預期結果</h4><p>登入成功導向「交易前台」，右上角顯示使用者名稱；燈號紅色時先執行 <code>.\開啟Demo.cmd</code> 或 <code>.\demo\doctor-demo.ps1 -Fix</code>。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/auth/login</code></p><p><span class="case">AUTH-001</span> <span class="case">AUTH-002</span> <span class="case">AUTH-003</span></p></div>
+  </div>
+  
+</article>
+<article class="step" id="step-blueprint">
+  <h3><span class="no">1.2</span>系統運作藍圖（免登入）</h3>
+  <p class="purpose">第一次接觸系統時，先用藍圖理解服務拓撲與啟動方式，再回登入頁操作。</p>
+  <a class="shot" href="shots/02-blueprint.png" target="_blank"><img src="shots/02-blueprint.png" alt="系統運作藍圖（免登入）" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>藍圖頁：說明技術導入與系統怎麼跑</li><li><span class="num">2</span>Docker／本機服務怎麼開：先開 Docker Desktop，再起服務</li><li><span class="num">3</span>一鍵 <code>.\開啟Demo.cmd</code>，旁邊「複製」可直接貼到 PowerShell</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>在登入頁點「系統運作藍圖」</li><li>依目錄跳到想看的區塊</li><li>點「回登入」返回</li></ol><h4>預期結果</h4><p>不需登入即可瀏覽；頁內指令可一鍵複製。</p>
+      <h4>API／驗收案例</h4><p><code>—（純前端頁面）</code></p><p><span class="muted">—</span></p></div>
+  </div>
+  
+</article></section>
+<section class="chapter" id="ch-trade"><h2>2. 交易前台（trader1）：一筆訂單的四種命運</h2>
+    <article class="step" id="step-trade-overview">
+  <h3><span class="no">2.1</span>交易前台全貌</h3>
+  <p class="purpose">交易前台是主要工作區：左邊下單與看單，右邊即時解說後端發生什麼事。</p>
+  <a class="shot" href="shots/03-trade-overview.png" target="_blank"><img src="shots/03-trade-overview.png" alt="交易前台全貌" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>導覽列：交易前台／系統運作藍圖／會員後台；右側是登入者與登出</li><li><span class="num">2</span>下單表單：標的、方向、數量、價格（選標的會自動帶入參考價）</li><li><span class="num">3</span>進行中：只列 PENDING，可對自己的單按「成交」或「取消」</li><li><span class="num">4</span>我的訂單（含結果）：所有狀態，與會員後台「交易歷史」同一支 API</li><li><span class="num">5</span>後端過程面板：每次操作後顯示後端經過哪些服務、目前部署階梯</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>登入 trader1</li><li>導覽列點「交易前台」</li></ol><h4>預期結果</h4><p>看到下單表單與兩張訂單表；本次截圖時全部訂單共 12 筆。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/market/symbols、GET /api/orders?page=&amp;size=&amp;status=</code></p><p><span class="case">ORDER-008</span> <span class="case">FLOW-001</span></p></div>
+  </div>
+  
+</article>
+<article class="step" id="step-hover-trace">
+  <h3><span class="no">2.2</span>滑過按鈕看程式進入點（hover 呼叫鏈）</h3>
+  <p class="purpose">教學用：不用翻程式碼就知道按鈕背後走到哪個 Controller／Service。狀態欄與後端過程面板的狀態 chip 也能滑過。</p>
+  <a class="shot" href="shots/04-hover-trace.png" target="_blank"><img src="shots/04-hover-trace.png" alt="滑過按鈕看程式進入點（hover 呼叫鏈）" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>把滑鼠停在「送出 PENDING」上</li><li><span class="num">2</span>跳出呼叫鏈：入口（HTTP 方法＋路徑）＋每一格 類別.方法，每一格都有中文說明</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>在交易前台把滑鼠移到「送出 PENDING」、「成交」、「取消」或任一 Status 欄</li><li>提示框可捲動；滑鼠移開或捲動頁面即收起</li></ol><h4>預期結果</h4><p>提示框內容與 <code>frontend/public/code-trace.json</code> 一致（TRACE-001～003 會擋漂移）。</p>
+      <h4>API／驗收案例</h4><p><code>—（對照表 `code-trace.json`）</code></p><p><span class="case">TRACE-001</span> <span class="case">TRACE-002</span> <span class="case">TRACE-003</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:create</code>）</summary><p>送出 PENDING：只建單、不成交；clientOrderId 重複會 422。</p><div class="tr-path"><div class="tr-entry"><span class="tag">主路徑</span><code>order-service HTTP POST /api/orders</code><div class="zh">前台按「送出 PENDING」：建立一筆新訂單</div></div>
+    <ol><li><code>OrderController.create</code><div class="zh">接收下單請求：@Valid 驗證欄位、取出登入者 userId，交給 TradingService</div></li><li><code>TradingService.create</code><div class="zh">建立 PENDING 訂單：clientOrderId 冪等（重複 422）、symbol 轉大寫、寫審計</div></li></ol></div></details>
+</article>
+<article class="step" id="step-create-pending">
+  <h3><span class="no">2.3</span>送出 PENDING 訂單</h3>
+  <p class="purpose">下單只會建立 PENDING 訂單（尚未成交），讓使用者確認後再按「成交」。</p>
+  <a class="shot" href="shots/05-create-pending.png" target="_blank"><img src="shots/05-create-pending.png" alt="送出 PENDING 訂單" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>選 AAPL、BUY、數量 10（價格自動帶參考價）</li><li><span class="num">2</span>按「送出 PENDING」</li><li><span class="num">3</span>成功訊息「已建立 PENDING 訂單」</li><li><span class="num">4</span>新訂單 #9 出現在「進行中」，狀態 PENDING</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>標的選 AAPL、方向 BUY、數量 10</li><li>按「送出 PENDING」</li></ol><h4>預期結果</h4><p>出現綠色「已建立 PENDING 訂單」，進行中列表多一筆 #9。clientOrderId 重複會回 422。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/orders</code></p><p><span class="case">ORDER-001</span> <span class="case">ORDER-002</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>action:create</code>）</summary><p>送出 PENDING：只建單、不成交；clientOrderId 重複會 422。</p><div class="tr-path"><div class="tr-entry"><span class="tag">主路徑</span><code>order-service HTTP POST /api/orders</code><div class="zh">前台按「送出 PENDING」：建立一筆新訂單</div></div>
+    <ol><li><code>OrderController.create</code><div class="zh">接收下單請求：@Valid 驗證欄位、取出登入者 userId，交給 TradingService</div></li><li><code>TradingService.create</code><div class="zh">建立 PENDING 訂單：clientOrderId 冪等（重複 422）、symbol 轉大寫、寫審計</div></li></ol></div></details>
+</article>
+<article class="step" id="step-execute-accepted">
+  <h3><span class="no">2.4</span>成交：風控通過 → ACCEPTED</h3>
+  <p class="purpose">按「成交」時 order-service 同步呼叫 risk-service 檢查；通過就扣現金、更新持倉並改為 ACCEPTED。</p>
+  <a class="shot" href="shots/06-execute-accepted.png" target="_blank"><img src="shots/06-execute-accepted.png" alt="成交：風控通過 → ACCEPTED" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>#9 狀態變 ACCEPTED，並從「進行中」移除</li><li><span class="num">2</span>後端過程面板記下這次動作：execute、訂單編號、結果狀態</li><li><span class="num">3</span>逐步列出 Order → Risk → Account 各服務做了什麼</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>在「進行中」找到 #9</li><li>按「成交」</li></ol><h4>預期結果</h4><p>狀態 ACCEPTED；會員後台的現金減少、AAPL 持倉增加。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/orders/{id}/execute</code></p><p><span class="case">ORDER-005</span> <span class="case">RISK-001</span> <span class="case">LEDGER-001</span> <span class="case">FLOW-004</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>order:ACCEPTED</code>）</summary><p>成交：risk-service 放行後扣現金／更新持倉、改 ACCEPTED，再同步 account-service（Kafka 模式改發 trade-events）。只有 PENDING 能成交；同時被取消時樂觀鎖擋下（409，ORDER-011）。</p><div class="tr-path"><div class="tr-entry"><span class="tag">主路徑</span><code>order-service HTTP POST /api/orders/{id}/execute</code><div class="zh">前台按訂單列的「成交」：對這筆訂單做風控與成交</div></div>
+    <ol><li><code>OrderController.execute</code><div class="zh">接收成交請求：取出登入者 userId，交給 TradingService 編排</div></li><li><code>TradingService.execute</code><div class="zh">成交編排：只接受 PENDING → 問風控 → 扣／加現金並更新持倉 → ACCEPTED（不通過則 REJECTED），再同步 account-service</div></li><li><code>RiskClient.check</code><div class="zh">Feign 介面：以 HTTP POST /api/risk/check 跨服務呼叫 risk-service</div></li><li><code>RiskController.check</code><div class="zh">risk-service 入口：@Valid 驗證風控請求，交給 RiskService</div></li><li><code>RiskService.check</code><div class="zh">風控規則：數量／價格合法 → 名義金額 ≤ 上限 → BUY 時名義金額 ≤ 現金；回 allowed＋原因</div></li></ol></div><div class="tr-path"><div class="tr-entry"><span class="tag">路徑 2</span><code>order-service KAFKA order-events</code><div class="zh">Kafka 模式（demo profile）：建單 commit 後的事件被 order-service 自己消費，自動成交</div></div>
+    <ol><li><code>OrderEventConsumer.onMessage</code><div class="zh">消費 order-events：訂單已不是 PENDING 就略過（KAFKA-001），否則呼叫 TradingService.execute</div></li><li><code>TradingService.execute</code><div class="zh">成交編排：只接受 PENDING → 問風控 → 扣／加現金並更新持倉 → ACCEPTED（不通過則 REJECTED），再同步 account-service</div></li><li><code>RiskClient.check</code><div class="zh">Feign 介面：以 HTTP POST /api/risk/check 跨服務呼叫 risk-service</div></li><li><code>RiskController.check</code><div class="zh">risk-service 入口：@Valid 驗證風控請求，交給 RiskService</div></li><li><code>RiskService.check</code><div class="zh">風控規則：數量／價格合法 → 名義金額 ≤ 上限 → BUY 時名義金額 ≤ 現金；回 allowed＋原因</div></li></ol></div></details>
+</article>
+<article class="step" id="step-execute-rejected">
+  <h3><span class="no">2.5</span>成交：風控拒絕 → REJECTED</h3>
+  <p class="purpose">風控規則：名目金額不可超過上限（預設 50000），買單還不能超過現金；不通過就 REJECTED，不扣錢。</p>
+  <a class="shot" href="shots/07-execute-rejected.png" target="_blank"><img src="shots/07-execute-rejected.png" alt="成交：風控拒絕 → REJECTED" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>#10：AAPL 買 500 股，名目金額約 75000，超過單筆上限 50000</li><li><span class="num">2</span>狀態 REJECTED（終態，不能再成交或取消）</li><li><span class="num">3</span>後端過程面板：Risk 那一格轉紅，原因 notional exceeds max 50000</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>下單 AAPL、BUY、數量 500</li><li>在「進行中」對這筆按「成交」</li></ol><h4>預期結果</h4><p>狀態 REJECTED，現金與持倉不變。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/orders/{id}/execute</code></p><p><span class="case">ORDER-006</span> <span class="case">RISK-003</span> <span class="case">RISK-002</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>order:REJECTED</code>）</summary><p>拒絕：風控不放行（現金不足、名義金額超上限），或 SELL 持倉不足／完全沒持倉（ORDER-009）。終態，不能再成交或取消（ORDER-010）。</p><div class="tr-path"><div class="tr-entry"><span class="tag">主路徑</span><code>order-service HTTP POST /api/orders/{id}/execute</code><div class="zh">前台按訂單列的「成交」：對這筆訂單做風控與成交</div></div>
+    <ol><li><code>OrderController.execute</code><div class="zh">接收成交請求：取出登入者 userId，交給 TradingService 編排</div></li><li><code>TradingService.execute</code><div class="zh">成交編排：只接受 PENDING → 問風控 → 扣／加現金並更新持倉 → ACCEPTED（不通過則 REJECTED），再同步 account-service</div></li><li><code>RiskClient.check</code><div class="zh">Feign 介面：以 HTTP POST /api/risk/check 跨服務呼叫 risk-service</div></li><li><code>RiskController.check</code><div class="zh">risk-service 入口：@Valid 驗證風控請求，交給 RiskService</div></li><li><code>RiskService.check</code><div class="zh">風控規則：數量／價格合法 → 名義金額 ≤ 上限 → BUY 時名義金額 ≤ 現金；回 allowed＋原因</div></li></ol></div><div class="tr-path"><div class="tr-entry"><span class="tag">路徑 2</span><code>order-service KAFKA order-events</code><div class="zh">Kafka 模式（demo profile）：建單 commit 後的事件被 order-service 自己消費，自動成交</div></div>
+    <ol><li><code>OrderEventConsumer.onMessage</code><div class="zh">消費 order-events：訂單已不是 PENDING 就略過（KAFKA-001），否則呼叫 TradingService.execute</div></li><li><code>TradingService.execute</code><div class="zh">成交編排：只接受 PENDING → 問風控 → 扣／加現金並更新持倉 → ACCEPTED（不通過則 REJECTED），再同步 account-service</div></li><li><code>RiskClient.check</code><div class="zh">Feign 介面：以 HTTP POST /api/risk/check 跨服務呼叫 risk-service</div></li></ol></div></details>
+</article>
+<article class="step" id="step-cancel">
+  <h3><span class="no">2.6</span>取消 PENDING → CANCELLED</h3>
+  <p class="purpose">尚未成交的訂單可以撤回。只有 PENDING 能取消；超過 30 分鐘仍 PENDING 也會被排程自動取消。</p>
+  <a class="shot" href="shots/08-cancel.png" target="_blank"><img src="shots/08-cancel.png" alt="取消 PENDING → CANCELLED" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>#11 狀態 CANCELLED</li><li><span class="num">2</span>後端過程面板記下 cancel 動作</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>下單 TSLA、BUY、數量 2</li><li>在「進行中」對這筆按紅色「取消」</li></ol><h4>預期結果</h4><p>狀態 CANCELLED；已 ACCEPTED／REJECTED 的單再取消會回 422。</p>
+      <h4>API／驗收案例</h4><p><code>DELETE /api/orders/{id}</code></p><p><span class="case">ORDER-007</span> <span class="case">STALE-001</span> <span class="case">FLOW-005</span></p></div>
+  </div>
+  <details class="trace"><summary>背後程式（hover 呼叫鏈 <code>order:CANCELLED</code>）</summary><p>取消：使用者按取消，或 PENDING 超過 fintech.job.stale-order-minutes（預設 30 分）被排程取消。只有 PENDING 能取消；晚到的 order-events 會略過（KAFKA-001）。</p><div class="tr-path"><div class="tr-entry"><span class="tag">主路徑</span><code>order-service HTTP DELETE /api/orders/{id}</code><div class="zh">前台按訂單列的「取消」：撤回尚未成交的訂單</div></div>
+    <ol><li><code>OrderController.cancel</code><div class="zh">接收取消請求：取出登入者 userId，交給 TradingService</div></li><li><code>TradingService.cancel</code><div class="zh">狀態守門：只有 PENDING 能改成 CANCELLED，其他狀態丟例外（422）</div></li></ol></div><div class="tr-path"><div class="tr-entry"><span class="tag">路徑 2</span><code>order-service SCHEDULED fintech.job.cancel-cron</code><div class="zh">order-service 內建排程（cron 取自這個設定）：定期取消逾時 PENDING</div></div>
+    <ol><li><code>StaleOrderCancelJob.run</code><div class="zh">order-service 排程方法：時間到只委派 StaleOrderService（Job 薄、Service 厚）</div></li><li><code>StaleOrderService.cancelStalePending</code><div class="zh">同一交易內把超過 fintech.job.stale-order-minutes 仍 PENDING 的訂單全部改成 CANCELLED</div></li></ol></div><div class="tr-path"><div class="tr-entry"><span class="tag">路徑 3</span><code>job-service SCHEDULED fintech.job.cancel-cron</code><div class="zh">獨立 job-service 的排程：定期遠端叫 order-service 取消逾時訂單</div></div>
+    <ol><li><code>CancelStaleOrdersJob.run</code><div class="zh">job-service 排程方法：時間到只委派 RemoteJobTriggerService</div></li><li><code>RemoteJobTriggerService.triggerCancelStale</code><div class="zh">用 RestClient 帶 X-Job-Token 呼叫 order-service 內部端點；對方掛掉只記 warn、不讓排程失敗</div></li><li><code>InternalJobController.cancelStale</code><div class="zh">內部端點（不走使用者 JWT）：先比對 X-Job-Token，再叫 StaleOrderService 取消逾時單</div></li><li><code>StaleOrderService.cancelStalePending</code><div class="zh">同一交易內把超過 fintech.job.stale-order-minutes 仍 PENDING 的訂單全部改成 CANCELLED</div></li></ol></div></details>
+</article>
+<article class="step" id="step-validation-error">
+  <h3><span class="no">2.7</span>輸入錯誤時的提示</h3>
+  <p class="purpose">欄位驗證在後端（Bean Validation）：前端只顯示後端回的訊息，訊息文字可在 DTO 或 ValidationMessages.properties 自訂。</p>
+  <a class="shot" href="shots/09-validation-error.png" target="_blank"><img src="shots/09-validation-error.png" alt="輸入錯誤時的提示" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>數量填 0</li><li><span class="num">2</span>後端驗證失敗，紅字顯示「quantity 數量至少 1 股」</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>數量改成 0</li><li>按「送出 PENDING」</li></ol><h4>預期結果</h4><p>不建單，紅字「quantity 數量至少 1 股」（HTTP 400）。</p>
+      <h4>API／驗收案例</h4><p><code>POST /api/orders（400）</code></p><p><span class="case">ORDER-003</span> <span class="case">ORDER-004</span> <span class="case">ORDER-012</span></p></div>
+  </div>
+  
+</article></section>
+<section class="chapter" id="ch-portal"><h2>3. 會員後台：餘額、持倉、交易歷史</h2>
+    <article class="step" id="step-portal-trader">
+  <h3><span class="no">3.1</span>會員後台（trader1）</h3>
+  <p class="purpose">對帳用：確認剛才的成交真的反映在現金與持倉，被拒絕／取消的單不影響帳戶。</p>
+  <a class="shot" href="shots/10-portal-trader.png" target="_blank"><img src="shots/10-portal-trader.png" alt="會員後台（trader1）" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>餘額：目前 82000 TWD（種子 85000，每次成交會變）</li><li><span class="num">2</span>持倉：AAPL 120 股（種子 100 股＋已成交買單）</li><li><span class="num">3</span>交易歷史：與交易前台「我的訂單（含結果）」同一支 API，可換頁</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>導覽列點「會員後台」</li></ol><h4>預期結果</h4><p>餘額、持倉、歷史都是登入者自己的帳。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/accounts/me、GET /api/positions、GET /api/orders</code></p><p><span class="case">ACCOUNT-001</span> <span class="case">LEDGER-004</span> <span class="case">ORDER-008</span></p></div>
+  </div>
+  
+</article></section>
+<section class="chapter" id="ch-admin"><h2>4. 管理員（admin）：全站監察與審計</h2>
+    <article class="step" id="step-admin-trade">
+  <h3><span class="no">4.1</span>管理員的交易前台：全站訂單</h3>
+  <p class="purpose">角色權限（RBAC）：ADMIN 看得到全站訂單，但只能操作自己的單。</p>
+  <a class="shot" href="shots/11-admin-trade.png" target="_blank"><img src="shots/11-admin-trade.png" alt="管理員的交易前台：全站訂單" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>ADMIN 提示：列表是全站訂單，成交記在下單者帳上</li><li><span class="num">2</span>右上角標示 admin ·ADMIN；導覽列多出「審計」</li><li><span class="num">3</span>#12 擁有者是 trader1：他人訂單整列淡黃底、擁有者標籤橘色</li><li><span class="num">4</span>他人的 PENDING 單只顯示「他人訂單」，不能代為成交或取消（admin 自己的 MSFT 單才有按鈕）</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>（腳本先以 trader1 留一筆 PENDING）</li><li>登出，改用 admin／password 登入</li><li>進入交易前台</li></ol><h4>預期結果</h4><p>看到黃色 ADMIN 提示；他人訂單淡黃底且沒有操作按鈕，admin 本人的種子單（MSFT）可以成交／取消。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/orders（ADMIN＝全站，含 username）</code></p><p><span class="case">FLOW-002</span> <span class="case">FLOW-007</span></p></div>
+  </div>
+  
+</article>
+<article class="step" id="step-audit">
+  <h3><span class="no">4.2</span>審計頁（僅 ADMIN）</h3>
+  <p class="purpose">稽核軌跡：誰在什麼時間對哪筆訂單做了什麼。一般使用者直接打網址也會被導回會員後台。</p>
+  <a class="shot" href="shots/12-audit.png" target="_blank"><img src="shots/12-audit.png" alt="審計頁（僅 ADMIN）" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>導覽列「審計」：只有 ADMIN 看得到</li><li><span class="num">2</span>每筆操作的時間、使用者、動作、資源與細節</li><li><span class="num">3</span>最新的操作紀錄（剛才的下單／成交／取消都會留痕）</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>以 admin 登入</li><li>導覽列點「審計」</li></ol><h4>預期結果</h4><p>列出最近 20 筆審計紀錄，時間以本機 yyyy-mm-dd hh:mm:ss 顯示。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/audit-logs</code></p><p><span class="case">FLOW-002</span></p></div>
+  </div>
+  
+</article>
+<article class="step" id="step-portal-admin">
+  <h3><span class="no">4.3</span>管理員的會員後台：本人帳戶 vs 全站歷史</h3>
+  <p class="purpose">避免 Demo 時對錯帳：ADMIN 的帳戶與全站訂單分開標示。</p>
+  <a class="shot" href="shots/13-portal-admin.png" target="_blank"><img src="shots/13-portal-admin.png" alt="管理員的會員後台：本人帳戶 vs 全站歷史" loading="lazy"></a>
+  <div class="cols">
+    <div><h4>畫面標註</h4><ol class="callouts"><li><span class="num">1</span>提示：上方餘額／持倉是 admin 本人，下方歷史是全站</li><li><span class="num">2</span>admin 本人餘額（種子 100000）</li><li><span class="num">3</span>admin 沒有持倉；要對 AAPL 請用 trader1</li><li><span class="num">4</span>交易歷史（全站監察）：含 trader1 的訂單</li></ol></div>
+    <div><h4>操作步驟</h4><ol><li>以 admin 登入</li><li>導覽列點「會員後台」</li></ol><h4>預期結果</h4><p>admin 餘額不受 trader1 成交影響。</p>
+      <h4>API／驗收案例</h4><p><code>GET /api/accounts/me、GET /api/positions、GET /api/orders</code></p><p><span class="case">FLOW-007</span></p></div>
+  </div>
+  
+</article></section>
+<footer><p>重新產生：先 <code>.\開啟Demo.cmd</code>（或至少 order／risk／account bootRun＋Vite），再執行 <code>.\docs\run-manual.ps1</code>。劇本在 <code>docs/manual/flows.mjs</code>；畫面元素改名時產生會失敗並留下 <code>shots/_fail-*.png</code>。</p>
+<p>訂單 ID、餘額等數字是本次執行時抓到的值，每次重跑會不同；要回到種子狀態請重啟服務（H2 記憶體庫）。</p></footer>
+</div></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "fintech-demo-ui-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Local puppeteer for docs/run-ui-smoke.ps1 (hover call-chain smoke; not part of gradlew check)",
+  "dependencies": {
+    "puppeteer": "24.42.0"
+  }
+}

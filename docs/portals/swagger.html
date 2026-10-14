@@ -80,7 +80,7 @@
       </ul>
     </div>
   </div>
-  <p class="note">本頁預設載入 <code>/docs/openapi.yaml</code>（離線可讀契約）。真正打 API 請先 <code>bootRun</code>，或開 Runtime Swagger（:8081）。</p>
+  <p class="note">本頁預設載入 <code>docs/openapi.yaml</code>（需 serve-docs；雙擊開啟無法載入）。真正打 API 請先 <code>bootRun</code>，或開 Runtime Swagger（:8081）。</p>
 </header>
 <p class="swagger-hint">
   <strong>怎麼用（正常流程）</strong>：
@@ -94,8 +94,20 @@
 <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui-bundle.js" crossorigin></script>
 <script>
   window.onload = function () {
+    if (location.protocol === "file:") {
+      // 瀏覽器禁止 file:// 頁面 fetch openapi.yaml（CORS），Swagger UI 在這裡一定讀不到契約
+      document.getElementById("swagger-ui").innerHTML =
+        '<div style="margin:1rem;padding:0.9rem 1rem;border:1px solid #f59e0b;background:#fffbeb;border-radius:8px;line-height:1.7">' +
+        "<strong>雙擊開啟（file://）無法載入 Swagger</strong>：瀏覽器不允許本機頁面讀取 openapi.yaml。<br/>" +
+        '・只看契約 → <a href="../architecture/api-spec.html">API規格書（HTML）</a> 或 <a href="../openapi.yaml">openapi.yaml 原始檔</a><br/>' +
+        "・要互動 Swagger → 專案根執行 <code>.\\docs\\tools\\serve-docs.ps1</code>，開 " +
+        '<a href="http://127.0.0.1:5500/docs/portals/swagger.html">http://127.0.0.1:5500/docs/portals/swagger.html</a><br/>' +
+        '・要真的打 API → <code>bootRun</code> 後開 <a href="http://localhost:8081/swagger-ui.html">Runtime Swagger（:8081）</a>' +
+        "</div>";
+      return;
+    }
     window.ui = SwaggerUIBundle({
-      url: "/docs/openapi.yaml",
+      url: "../openapi.yaml",
       dom_id: "#swagger-ui",
       deepLinking: true,
       /* BaseLayout：不要 Standalone 頂部「Select a definition / Explore」易誤以為壞掉 */

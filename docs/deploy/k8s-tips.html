@@ -120,7 +120,7 @@ main { max-width:900px; padding:1.25rem 1.5rem 3rem; margin:0 auto; }
 <li>入口說明：<code>deploy/README.md</code>。</li>
 </ul>
 <p><strong>L2 通過技巧：</strong></p>
-<pre><code class="language-powershell">cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+<pre><code class="language-powershell"># 在 FinTechDemo 專案根執行（docs\ 的上一層）
 .\scripts\check-k8s.ps1
 # 輸出 YAML 中應看到：account-service、order-service、risk-service、gateway
 </code></pre>
@@ -198,7 +198,7 @@ docker desktop restart
 docker info
 
 # ② FinTechDemo 一鍵（kind + build + load + apply）
-cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+# 在 FinTechDemo 專案根執行（docs\ 的上一層）
 .\demo\start-k8s-demo.ps1 -RecreateCluster
 
 # ③ 確認 API（先設 kubeconfig）
@@ -214,12 +214,12 @@ kubectl get --raw=/readyz
 <p>或改用其他可用 context（有的話）：<code>kubectl config get-contexts</code>。</p>
 <h3>4.3 映像進叢集再 apply（FinTechDemo）</h3>
 <p><strong>建議一鍵</strong>（含 <code>gradlew bootJar</code>、<code>Dockerfile.k8s-local</code>、<code>DOCKER_BUILD_PLATFORM=auto</code>）：</p>
-<pre><code class="language-powershell">cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+<pre><code class="language-powershell"># 在 FinTechDemo 專案根執行（docs\ 的上一層）
 .\demo\start-k8s-demo.ps1
 # 或只檢查三層：.\demo\k8s-walkthrough.ps1
 </code></pre>
 <p>手動拆解（除錯用；平台設定見 <code>demo/platform-run.properties</code>）：</p>
-<pre><code class="language-powershell">cd D:\SouceDemo\RemoteSpringBoot\FinTechDemo
+<pre><code class="language-powershell"># 在 FinTechDemo 專案根執行（docs\ 的上一層）
 .\gradlew.bat :gateway:bootJar :order-service:bootJar :risk-service:bootJar :account-service:bootJar -x test
 docker build -f Dockerfile.k8s-local --build-arg MODULE=gateway -t fintech-demo/gateway:local .
 # 其餘 module 同理；--platform 須與 kind 節點一致（auto 見 platform-run.properties）

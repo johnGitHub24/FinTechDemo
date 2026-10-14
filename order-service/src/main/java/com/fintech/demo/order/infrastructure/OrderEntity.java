@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -63,6 +64,16 @@ public class OrderEntity {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    /**
+     * 【職責】樂觀鎖版本號；每次 UPDATE 由 Hibernate 自動 +1。
+     * <p>【技巧】UPDATE 時帶 {@code WHERE version = ?}，影響 0 筆即拋
+     * {@link org.springframework.orm.ObjectOptimisticLockingFailureException}，由 GlobalExceptionHandler 轉 409。
+     * <p>【概念】成交（HTTP／Kafka）、取消、排程逾時取消可能同時讀到 PENDING；
+     * <br>沒有版本號時兩筆都會 commit（後寫覆蓋前寫，甚至重複扣款），有版本號則只有先 commit 的那筆成功（ORDER-011）。
+     */
+    @Version
+    private Long version;
 
     @PrePersist
     void onCreate() {

@@ -1,0 +1,157 @@
+{
+  "_doc": "前台 hover 呼叫鏈的唯一對照表（TRACE-001／TRACE-002）。key＝畫面上的 data-trace；paths 依序列出每一條會走到這個狀態的入口（第一條是主路徑）。entry.service 決定由哪個模組的測試驗證：order／job／risk 各自用反射檢查自己的 類別#方法 存在、入口註解正確（CodeTraceMapTest），並在執行期比對路由／排程 property（CodeTraceRuntimeIntegrationTest）；前端 codeTrace.spec.mjs 檢查 key 與畫面完全一致。改 Controller／Listener／Job／Service 方法名時要同步改這裡。methods＝每格 類別#方法 的中文說明、entries＝每個入口的中文說明（key 為 entryKey：service kind 細節），tooltip 逐格顯示；chain 用到的每一格、每個入口都必須有說明，不可多出沒用到的（TRACE-001／TRACE-002 會擋）。",
+  "entries": {
+    "order-service HTTP POST /api/orders": "前台按「送出 PENDING」：建立一筆新訂單",
+    "order-service HTTP POST /api/orders/{id}/execute": "前台按訂單列的「成交」：對這筆訂單做風控與成交",
+    "order-service HTTP DELETE /api/orders/{id}": "前台按訂單列的「取消」：撤回尚未成交的訂單",
+    "order-service KAFKA order-events": "Kafka 模式（demo profile）：建單 commit 後的事件被 order-service 自己消費，自動成交",
+    "order-service SCHEDULED fintech.job.cancel-cron": "order-service 內建排程（cron 取自這個設定）：定期取消逾時 PENDING",
+    "job-service SCHEDULED fintech.job.cancel-cron": "獨立 job-service 的排程：定期遠端叫 order-service 取消逾時訂單"
+  },
+  "methods": {
+    "com.fintech.demo.order.api.OrderController#create": "接收下單請求：@Valid 驗證欄位、取出登入者 userId，交給 TradingService",
+    "com.fintech.demo.order.api.OrderController#execute": "接收成交請求：取出登入者 userId，交給 TradingService 編排",
+    "com.fintech.demo.order.api.OrderController#cancel": "接收取消請求：取出登入者 userId，交給 TradingService",
+    "com.fintech.demo.order.api.InternalJobController#cancelStale": "內部端點（不走使用者 JWT）：先比對 X-Job-Token，再叫 StaleOrderService 取消逾時單",
+    "com.fintech.demo.order.application.TradingService#create": "建立 PENDING 訂單：clientOrderId 冪等（重複 422）、symbol 轉大寫、寫審計",
+    "com.fintech.demo.order.application.TradingService#execute": "成交編排：只接受 PENDING → 問風控 → 扣／加現金並更新持倉 → ACCEPTED（不通過則 REJECTED），再同步 account-service",
+    "com.fintech.demo.order.application.TradingService#cancel": "狀態守門：只有 PENDING 能改成 CANCELLED，其他狀態丟例外（422）",
+    "com.fintech.demo.order.application.StaleOrderService#cancelStalePending": "同一交易內把超過 fintech.job.stale-order-minutes 仍 PENDING 的訂單全部改成 CANCELLED",
+    "com.fintech.demo.order.kafka.OrderEventPublisher#publishAfterCommit": "等 DB 交易 commit 後才發 order-events，避免已回滾的訂單也被成交",
+    "com.fintech.demo.order.kafka.OrderEventConsumer#onMessage": "消費 order-events：訂單已不是 PENDING 就略過（KAFKA-001），否則呼叫 TradingService.execute",
+    "com.fintech.demo.order.client.RiskClient#check": "Feign 介面：以 HTTP POST /api/risk/check 跨服務呼叫 risk-service",
+    "com.fintech.demo.order.job.StaleOrderCancelJob#run": "order-service 排程方法：時間到只委派 StaleOrderService（Job 薄、Service 厚）",
+    "com.fintech.demo.risk.api.RiskController#check": "risk-service 入口：@Valid 驗證風控請求，交給 RiskService",
+    "com.fintech.demo.risk.application.RiskService#check": "風控規則：數量／價格合法 → 名義金額 ≤ 上限 → BUY 時名義金額 ≤ 現金；回 allowed＋原因",
+    "com.fintech.demo.job.scheduler.CancelStaleOrdersJob#run": "job-service 排程方法：時間到只委派 RemoteJobTriggerService",
+    "com.fintech.demo.job.application.RemoteJobTriggerService#triggerCancelStale": "用 RestClient 帶 X-Job-Token 呼叫 order-service 內部端點；對方掛掉只記 warn、不讓排程失敗"
+  },
+  "traces": {
+    "order:PENDING": {
+      "zh": "已建單、尚未成交或取消。Kafka 模式（demo profile）會在 commit 後發 order-events，由 consumer 自動成交。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "POST", "path": "/api/orders" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#create",
+            "com.fintech.demo.order.application.TradingService#create",
+            "com.fintech.demo.order.kafka.OrderEventPublisher#publishAfterCommit"
+          ]
+        }
+      ]
+    },
+    "order:ACCEPTED": {
+      "zh": "成交：risk-service 放行後扣現金／更新持倉、改 ACCEPTED，再同步 account-service（Kafka 模式改發 trade-events）。只有 PENDING 能成交；同時被取消時樂觀鎖擋下（409，ORDER-011）。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "POST", "path": "/api/orders/{id}/execute" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#execute",
+            "com.fintech.demo.order.application.TradingService#execute",
+            "com.fintech.demo.order.client.RiskClient#check",
+            "com.fintech.demo.risk.api.RiskController#check",
+            "com.fintech.demo.risk.application.RiskService#check"
+          ]
+        },
+        {
+          "entry": { "kind": "KAFKA", "service": "order-service", "topic": "order-events" },
+          "chain": [
+            "com.fintech.demo.order.kafka.OrderEventConsumer#onMessage",
+            "com.fintech.demo.order.application.TradingService#execute",
+            "com.fintech.demo.order.client.RiskClient#check",
+            "com.fintech.demo.risk.api.RiskController#check",
+            "com.fintech.demo.risk.application.RiskService#check"
+          ]
+        }
+      ]
+    },
+    "order:REJECTED": {
+      "zh": "拒絕：風控不放行（現金不足、名義金額超上限），或 SELL 持倉不足／完全沒持倉（ORDER-009）。終態，不能再成交或取消（ORDER-010）。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "POST", "path": "/api/orders/{id}/execute" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#execute",
+            "com.fintech.demo.order.application.TradingService#execute",
+            "com.fintech.demo.order.client.RiskClient#check",
+            "com.fintech.demo.risk.api.RiskController#check",
+            "com.fintech.demo.risk.application.RiskService#check"
+          ]
+        },
+        {
+          "entry": { "kind": "KAFKA", "service": "order-service", "topic": "order-events" },
+          "chain": [
+            "com.fintech.demo.order.kafka.OrderEventConsumer#onMessage",
+            "com.fintech.demo.order.application.TradingService#execute",
+            "com.fintech.demo.order.client.RiskClient#check"
+          ]
+        }
+      ]
+    },
+    "order:CANCELLED": {
+      "zh": "取消：使用者按取消，或 PENDING 超過 fintech.job.stale-order-minutes（預設 30 分）被排程取消。只有 PENDING 能取消；晚到的 order-events 會略過（KAFKA-001）。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "DELETE", "path": "/api/orders/{id}" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#cancel",
+            "com.fintech.demo.order.application.TradingService#cancel"
+          ]
+        },
+        {
+          "entry": { "kind": "SCHEDULED", "service": "order-service", "property": "fintech.job.cancel-cron" },
+          "chain": [
+            "com.fintech.demo.order.job.StaleOrderCancelJob#run",
+            "com.fintech.demo.order.application.StaleOrderService#cancelStalePending"
+          ]
+        },
+        {
+          "entry": { "kind": "SCHEDULED", "service": "job-service", "property": "fintech.job.cancel-cron" },
+          "chain": [
+            "com.fintech.demo.job.scheduler.CancelStaleOrdersJob#run",
+            "com.fintech.demo.job.application.RemoteJobTriggerService#triggerCancelStale",
+            "com.fintech.demo.order.api.InternalJobController#cancelStale",
+            "com.fintech.demo.order.application.StaleOrderService#cancelStalePending"
+          ]
+        }
+      ]
+    },
+    "action:create": {
+      "zh": "送出 PENDING：只建單、不成交；clientOrderId 重複會 422。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "POST", "path": "/api/orders" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#create",
+            "com.fintech.demo.order.application.TradingService#create"
+          ]
+        }
+      ]
+    },
+    "action:execute": {
+      "zh": "成交：同步呼叫 risk-service，結果是 ACCEPTED 或 REJECTED。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "POST", "path": "/api/orders/{id}/execute" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#execute",
+            "com.fintech.demo.order.application.TradingService#execute",
+            "com.fintech.demo.order.client.RiskClient#check"
+          ]
+        }
+      ]
+    },
+    "action:cancel": {
+      "zh": "取消：只有 PENDING 能取消，其他狀態 422。",
+      "paths": [
+        {
+          "entry": { "kind": "HTTP", "service": "order-service", "method": "DELETE", "path": "/api/orders/{id}" },
+          "chain": [
+            "com.fintech.demo.order.api.OrderController#cancel",
+            "com.fintech.demo.order.application.TradingService#cancel"
+          ]
+        }
+      ]
+    }
+  }
+}

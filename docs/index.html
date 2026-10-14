@@ -120,16 +120,17 @@
       <div class="viewer-body" id="body">
         <div class="welcome">
           <div class="gate">
-            <strong>正確開啟方式</strong>（擇一）：
+            <strong>開啟方式</strong>：
             <ol style="margin:0.4rem 0 0 1.1rem;">
-              <li>專案根執行 <code>.\docs\tools\serve-docs.ps1</code></li>
-              <li>瀏覽器開 <code>http://127.0.0.1:5500/docs/index.html</code>（務必含 <code>index.html</code>）</li>
+              <li>直接雙擊 <code>docs/index.html</code>（file://）：所有連結可開；左側 yaml 等原始檔無法頁內預覽、Swagger 不可用</li>
+              <li>完整功能：專案根執行 <code>.\docs\tools\serve-docs.ps1</code>，開 <code>http://127.0.0.1:5500/docs/index.html</code></li>
             </ol>
           </div>
           <p style="font-size:0.9rem;color:#334155;">推版前：<a href="文件完整度.md">文件完整度</a> · 學習路徑：</p>
           <ul>
             <li>不知道從哪讀起 → <a href="portals/learning-map.html">學習導引地圖</a></li>
             <li>demo/ 腳本太多 → <a href="portals/demo-scripts.html">腳本教學指南</a></li>
+            <li>想先看畫面怎麼操作 → <a href="manual/操作手冊.html">操作手冊（自動截圖＋導覽圖）</a></li>
             <li>舒適讀 MD → <a href="md-reader.html">MD 閱讀器</a></li>
             <li>教學 →
               <a href="portals/loop-guide.html">loop-guide</a> ·
@@ -157,92 +158,97 @@
   <script>
     /**
      * 【職責】統一學習入口的目錄清單
-     * 【技巧】path 一律用站台絕對路徑（/docs/...、/gateway/...），避免 /docs 無尾斜線時相對連結 404
+     * 【技巧】path 一律相對 docs/（專案其他目錄用 ../），雙擊 file:// 與 serve-docs（:5500）同一份清單都能開；
+     *         不可寫 /docs/... 站台絕對路徑：file:// 下會落到磁碟根（file:///D:/docs/...）
+     * 【技巧】以「docs/ 目錄」為基準解析，網址是 /docs（無尾斜線）時也不會少一層
      * 【概念】API＝Swagger；YAML＝設定預覽；教學／架構＝HTML 入口
      */
+    const IS_FILE = location.protocol === "file:";
+    const DOCS_BASE = new URL(/\/docs$/.test(location.pathname) ? location.pathname + "/" : "./", location.href);
+
     function absDocs(p) {
       if (!p) return p;
-      if (/^https?:\/\//i.test(p) || p.startsWith("/")) return p;
-      if (p.startsWith("../")) return "/" + p.slice(3);
-      return "/docs/" + p.replace(/^\.\//, "");
+      if (/^https?:\/\//i.test(p)) return p;
+      return new URL(p, DOCS_BASE).href;
     }
 
     const CATALOG = [
-      { id: "api-swagger", group: "API", title: "Swagger UI（互動文件）", kind: "link", path: "/docs/portals/swagger.html", badge: "api", note: "OpenAPI 互動瀏覽；Try it out 需後端" },
+      { id: "api-swagger", group: "API", title: "Swagger UI（互動文件）", kind: "link", path: "portals/swagger.html", badge: "api", note: "OpenAPI 互動瀏覽；Try it out 需後端" },
       { id: "api-runtime", group: "API", title: "Runtime Swagger（:8081）", kind: "link", path: "http://localhost:8081/swagger-ui.html", badge: "api", note: "order-service 啟動後才有" },
-      { id: "api-openapi", group: "API", title: "openapi.yaml", kind: "viewer", path: "/docs/openapi.yaml", badge: "yaml", note: "契約原始檔" },
-      { id: "api-spec-md", group: "API", title: "API規格書（HTML）", kind: "link", path: "/docs/architecture/api-spec.html", badge: "link" },
+      { id: "api-openapi", group: "API", title: "openapi.yaml", kind: "viewer", path: "openapi.yaml", badge: "yaml", note: "契約原始檔" },
+      { id: "api-spec-md", group: "API", title: "API規格書（HTML）", kind: "link", path: "architecture/api-spec.html", badge: "link" },
 
-      { id: "cfg-gw", group: "應用設定", title: "gateway · application.yml", kind: "viewer", path: "/gateway/src/main/resources/application.yml", badge: "yaml" },
-      { id: "cfg-order", group: "應用設定", title: "order-service · application.yml", kind: "viewer", path: "/order-service/src/main/resources/application.yml", badge: "yaml" },
-      { id: "cfg-order-demo", group: "應用設定", title: "order-service · application-demo.yml", kind: "viewer", path: "/order-service/src/main/resources/application-demo.yml", badge: "yaml" },
-      { id: "cfg-risk", group: "應用設定", title: "risk-service · application.yml", kind: "viewer", path: "/risk-service/src/main/resources/application.yml", badge: "yaml" },
-      { id: "cfg-account", group: "應用設定", title: "account-service · application.yml", kind: "viewer", path: "/account-service/src/main/resources/application.yml", badge: "yaml" },
-      { id: "cfg-account-demo", group: "應用設定", title: "account-service · application-demo.yml", kind: "viewer", path: "/account-service/src/main/resources/application-demo.yml", badge: "yaml" },
-      { id: "cfg-job", group: "應用設定", title: "job-service · application.yml", kind: "viewer", path: "/job-service/src/main/resources/application.yml", badge: "yaml" },
-      { id: "cfg-eng", group: "應用設定", title: "engineering-config（HTML）", kind: "link", path: "/docs/architecture/engineering-config.html", badge: "link" },
+      { id: "cfg-gw", group: "應用設定", title: "gateway · application.yml", kind: "viewer", path: "../gateway/src/main/resources/application.yml", badge: "yaml" },
+      { id: "cfg-order", group: "應用設定", title: "order-service · application.yml", kind: "viewer", path: "../order-service/src/main/resources/application.yml", badge: "yaml" },
+      { id: "cfg-order-demo", group: "應用設定", title: "order-service · application-demo.yml", kind: "viewer", path: "../order-service/src/main/resources/application-demo.yml", badge: "yaml" },
+      { id: "cfg-risk", group: "應用設定", title: "risk-service · application.yml", kind: "viewer", path: "../risk-service/src/main/resources/application.yml", badge: "yaml" },
+      { id: "cfg-account", group: "應用設定", title: "account-service · application.yml", kind: "viewer", path: "../account-service/src/main/resources/application.yml", badge: "yaml" },
+      { id: "cfg-account-demo", group: "應用設定", title: "account-service · application-demo.yml", kind: "viewer", path: "../account-service/src/main/resources/application-demo.yml", badge: "yaml" },
+      { id: "cfg-job", group: "應用設定", title: "job-service · application.yml", kind: "viewer", path: "../job-service/src/main/resources/application.yml", badge: "yaml" },
+      { id: "cfg-eng", group: "應用設定", title: "engineering-config（HTML）", kind: "link", path: "architecture/engineering-config.html", badge: "link" },
 
       { id: "k-fe-pages", group: "Compose／K8s", title: "藍圖 SPA · 前端頁面關係", kind: "link", path: "http://localhost:5173/blueprint#frontend-pages", badge: "link", note: "index.html→App.vue→Router；需 npm run dev" },
-      { id: "k-fe-html", group: "Compose／K8s", title: "前端頁面關係（HTML §11）", kind: "link", path: "/docs/guides/k8s-complete-guide.html#s11", badge: "link" },
-      { id: "k-master", group: "Compose／K8s", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "/docs/guides/k8s-complete-guide.html", badge: "link", note: "三條路線 · 兩套大樓 · 一鍵跑通 · 檔案對照" },
-      { id: "dc", group: "Compose／K8s", title: "docker-compose.yml", kind: "viewer", path: "/docker-compose.yml", badge: "yaml" },
-      { id: "k-ns", group: "Compose／K8s", title: "k8s · namespace.yaml", kind: "viewer", path: "/deploy/k8s/base/namespace.yaml", badge: "yaml" },
-      { id: "k-base", group: "Compose／K8s", title: "k8s · base/kustomization.yaml", kind: "viewer", path: "/deploy/k8s/base/kustomization.yaml", badge: "yaml" },
-      { id: "k-dev", group: "Compose／K8s", title: "k8s · overlays/dev/kustomization.yaml", kind: "viewer", path: "/deploy/k8s/overlays/dev/kustomization.yaml", badge: "yaml" },
-      { id: "k-gw-d", group: "Compose／K8s", title: "k8s · gateway Deployment", kind: "viewer", path: "/deploy/k8s/base/gateway-deployment.yaml", badge: "yaml" },
-      { id: "k-gw-s", group: "Compose／K8s", title: "k8s · gateway Service", kind: "viewer", path: "/deploy/k8s/base/gateway-service.yaml", badge: "yaml" },
-      { id: "k-ord-d", group: "Compose／K8s", title: "k8s · order Deployment", kind: "viewer", path: "/deploy/k8s/base/order-deployment.yaml", badge: "yaml" },
-      { id: "k-ord-s", group: "Compose／K8s", title: "k8s · order Service", kind: "viewer", path: "/deploy/k8s/base/order-service.yaml", badge: "yaml" },
-      { id: "k-risk-d", group: "Compose／K8s", title: "k8s · risk Deployment", kind: "viewer", path: "/deploy/k8s/base/risk-deployment.yaml", badge: "yaml" },
-      { id: "k-risk-s", group: "Compose／K8s", title: "k8s · risk Service", kind: "viewer", path: "/deploy/k8s/base/risk-service.yaml", badge: "yaml" },
-      { id: "k-acc-d", group: "Compose／K8s", title: "k8s · account Deployment", kind: "viewer", path: "/deploy/k8s/base/account-deployment.yaml", badge: "yaml" },
-      { id: "k-acc-s", group: "Compose／K8s", title: "k8s · account Service", kind: "viewer", path: "/deploy/k8s/base/account-service.yaml", badge: "yaml" },
-      { id: "k-readme", group: "Compose／K8s", title: "deploy README", kind: "link", path: "/deploy/README.md", badge: "link" },
-      { id: "k-demo-readme", group: "Compose／K8s", title: "demo/README.md", kind: "viewer", path: "/demo/README.md", badge: "md", note: "Demo 腳本目錄／命名原則" },
-      { id: "k-platform", group: "Compose／K8s", title: "demo/platform-run.properties", kind: "viewer", path: "/demo/platform-run.properties", badge: "yaml", note: "Run Anywhere 埠／K8s／DOCKER_BUILD_PLATFORM" },
-      { id: "k-walk", group: "Compose／K8s", title: "demo/k8s-walkthrough.ps1", kind: "viewer", path: "/demo/k8s-walkthrough.ps1", badge: "link", note: "三層檢查腳本" },
-      { id: "k-start", group: "Compose／K8s", title: "開啟K8sDemo.cmd", kind: "viewer", path: "/開啟K8sDemo.cmd", badge: "link", note: "kind 一鍵（＝start-k8s-demo.ps1；與開啟Demo.cmd擇一）" },
+      { id: "k-fe-html", group: "Compose／K8s", title: "前端頁面關係（HTML §11）", kind: "link", path: "guides/k8s-complete-guide.html#s11", badge: "link" },
+      { id: "k-master", group: "Compose／K8s", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "guides/k8s-complete-guide.html", badge: "link", note: "三條路線 · 兩套大樓 · 一鍵跑通 · 檔案對照" },
+      { id: "dc", group: "Compose／K8s", title: "docker-compose.yml", kind: "viewer", path: "../docker-compose.yml", badge: "yaml" },
+      { id: "k-ns", group: "Compose／K8s", title: "k8s · namespace.yaml", kind: "viewer", path: "../deploy/k8s/base/namespace.yaml", badge: "yaml" },
+      { id: "k-base", group: "Compose／K8s", title: "k8s · base/kustomization.yaml", kind: "viewer", path: "../deploy/k8s/base/kustomization.yaml", badge: "yaml" },
+      { id: "k-dev", group: "Compose／K8s", title: "k8s · overlays/dev/kustomization.yaml", kind: "viewer", path: "../deploy/k8s/overlays/dev/kustomization.yaml", badge: "yaml" },
+      { id: "k-gw-d", group: "Compose／K8s", title: "k8s · gateway Deployment", kind: "viewer", path: "../deploy/k8s/base/gateway-deployment.yaml", badge: "yaml" },
+      { id: "k-gw-s", group: "Compose／K8s", title: "k8s · gateway Service", kind: "viewer", path: "../deploy/k8s/base/gateway-service.yaml", badge: "yaml" },
+      { id: "k-ord-d", group: "Compose／K8s", title: "k8s · order Deployment", kind: "viewer", path: "../deploy/k8s/base/order-deployment.yaml", badge: "yaml" },
+      { id: "k-ord-s", group: "Compose／K8s", title: "k8s · order Service", kind: "viewer", path: "../deploy/k8s/base/order-service.yaml", badge: "yaml" },
+      { id: "k-risk-d", group: "Compose／K8s", title: "k8s · risk Deployment", kind: "viewer", path: "../deploy/k8s/base/risk-deployment.yaml", badge: "yaml" },
+      { id: "k-risk-s", group: "Compose／K8s", title: "k8s · risk Service", kind: "viewer", path: "../deploy/k8s/base/risk-service.yaml", badge: "yaml" },
+      { id: "k-acc-d", group: "Compose／K8s", title: "k8s · account Deployment", kind: "viewer", path: "../deploy/k8s/base/account-deployment.yaml", badge: "yaml" },
+      { id: "k-acc-s", group: "Compose／K8s", title: "k8s · account Service", kind: "viewer", path: "../deploy/k8s/base/account-service.yaml", badge: "yaml" },
+      { id: "k-readme", group: "Compose／K8s", title: "deploy README", kind: "link", path: "../deploy/README.md", badge: "link" },
+      { id: "k-demo-readme", group: "Compose／K8s", title: "demo/README.md", kind: "viewer", path: "../demo/README.md", badge: "md", note: "Demo 腳本目錄／命名原則" },
+      { id: "k-platform", group: "Compose／K8s", title: "demo/platform-run.properties", kind: "viewer", path: "../demo/platform-run.properties", badge: "yaml", note: "Run Anywhere 埠／K8s／DOCKER_BUILD_PLATFORM" },
+      { id: "k-walk", group: "Compose／K8s", title: "demo/k8s-walkthrough.ps1", kind: "viewer", path: "../demo/k8s-walkthrough.ps1", badge: "link", note: "三層檢查腳本" },
+      { id: "k-start", group: "Compose／K8s", title: "開啟K8sDemo.cmd", kind: "viewer", path: "../開啟K8sDemo.cmd", badge: "link", note: "kind 一鍵（＝start-k8s-demo.ps1；與開啟Demo.cmd擇一）" },
       { id: "k-blueprint", group: "Compose／K8s", title: "藍圖 SPA · Docker↔K8s", kind: "link", path: "http://localhost:5173/blueprint#k8s-intellij", badge: "link", note: "需 npm run dev" },
-      { id: "k-docmap", group: "Compose／K8s", title: "文件完整度", kind: "link", path: "/docs/文件完整度.md", badge: "link" },
-      { id: "k-readme-html", group: "Compose／K8s", title: "deploy README（HTML）", kind: "link", path: "/docs/deploy/deploy-readme.html", badge: "link" },
+      { id: "k-docmap", group: "Compose／K8s", title: "文件完整度", kind: "link", path: "文件完整度.md", badge: "link" },
+      { id: "k-readme-html", group: "Compose／K8s", title: "deploy README（HTML）", kind: "link", path: "deploy/deploy-readme.html", badge: "link" },
 
-      { id: "h-fe-pages", group: "教學 HTML", title: "前端頁面關係（k8s-guide §11）", kind: "link", path: "/docs/guides/k8s-complete-guide.html#s11", badge: "link" },
-      { id: "h-k8s-master", group: "教學 HTML", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "/docs/guides/k8s-complete-guide.html", badge: "link", note: "K8s 總入口" },
-      { id: "h-roadmap", group: "教學 HTML", title: "學習導引地圖（雙軌）", kind: "link", path: "/docs/portals/learning-map.html", badge: "link" },
-      { id: "h-md-reader", group: "教學 HTML", title: "MD 閱讀器", kind: "link", path: "/docs/md-reader.html", badge: "link" },
-      { id: "h-loop", group: "教學 HTML", title: "部署跑通 · Loop Engineering", kind: "link", path: "/docs/portals/loop-guide.html", badge: "link" },
-      { id: "h-s0", group: "教學 HTML", title: "上線部署階段層次（S0→S6）", kind: "link", path: "/docs/portals/stages.html", badge: "link" },
-      { id: "h-boot", group: "教學 HTML", title: "啟動流程 · EntryPoint", kind: "link", path: "/docs/portals/boot-entrypoint.html", badge: "link" },
-      { id: "h-demo", group: "教學 HTML", title: "啟動與 Demo 運作流程", kind: "link", path: "/docs/portals/demo-flow.html", badge: "link" },
-      { id: "h-demo-scripts", group: "教學 HTML", title: "demo/ 腳本教學指南（Mermaid）", kind: "link", path: "/docs/portals/demo-scripts.html", badge: "link", note: "每支腳本用途／指令／關係圖" },
-      { id: "h-book", group: "教學 HTML", title: "完整學習手冊", kind: "link", path: "/docs/portals/handbook.html", badge: "link" },
-      { id: "h-norms", group: "教學 HTML", title: "工程規範 · SDD／TDD／Harness／Loop", kind: "link", path: "/docs/guides/engineering-norms.html", badge: "link" },
-      { id: "h-cg", group: "教學 HTML", title: "CodeGraphic", kind: "link", path: "/docs/portals/codeGraphic.html", badge: "link" },
-      { id: "h-javadoc", group: "教學 HTML", title: "Javadoc 總入口", kind: "link", path: "/docs/javadoc/index.html", badge: "link" },
-      { id: "h-test-reports", group: "教學 HTML", title: "單元／整合測試報告", kind: "link", path: "/docs/portals/test-reports.html", badge: "link" },
+      { id: "h-fe-pages", group: "教學 HTML", title: "前端頁面關係（k8s-guide §11）", kind: "link", path: "guides/k8s-complete-guide.html#s11", badge: "link" },
+      { id: "h-k8s-master", group: "教學 HTML", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "guides/k8s-complete-guide.html", badge: "link", note: "K8s 總入口" },
+      { id: "h-roadmap", group: "教學 HTML", title: "學習導引地圖（雙軌）", kind: "link", path: "portals/learning-map.html", badge: "link" },
+      { id: "h-md-reader", group: "教學 HTML", title: "MD 閱讀器", kind: "link", path: "md-reader.html", badge: "link" },
+      { id: "h-loop", group: "教學 HTML", title: "部署跑通 · Loop Engineering", kind: "link", path: "portals/loop-guide.html", badge: "link" },
+      { id: "h-s0", group: "教學 HTML", title: "上線部署階段層次（S0→S6）", kind: "link", path: "portals/stages.html", badge: "link" },
+      { id: "h-boot", group: "教學 HTML", title: "啟動流程 · EntryPoint", kind: "link", path: "portals/boot-entrypoint.html", badge: "link" },
+      { id: "h-demo", group: "教學 HTML", title: "啟動與 Demo 運作流程", kind: "link", path: "portals/demo-flow.html", badge: "link" },
+      { id: "h-demo-scripts", group: "教學 HTML", title: "demo/ 腳本教學指南（Mermaid）", kind: "link", path: "portals/demo-scripts.html", badge: "link", note: "每支腳本用途／指令／關係圖" },
+      { id: "h-book", group: "教學 HTML", title: "完整學習手冊", kind: "link", path: "portals/handbook.html", badge: "link" },
+      { id: "h-norms", group: "教學 HTML", title: "工程規範 · SDD／TDD／Harness／Loop", kind: "link", path: "guides/engineering-norms.html", badge: "link" },
+      { id: "h-cg", group: "教學 HTML", title: "CodeGraphic", kind: "link", path: "portals/codeGraphic.html", badge: "link" },
+      { id: "h-javadoc", group: "教學 HTML", title: "Javadoc 總入口", kind: "link", path: "javadoc/index.html", badge: "link" },
+      { id: "h-test-reports", group: "教學 HTML", title: "單元／整合測試報告", kind: "link", path: "portals/test-reports.html", badge: "link" },
+      { id: "h-manual", group: "教學 HTML", title: "操作手冊（自動截圖＋導覽圖）", kind: "link", path: "manual/操作手冊.html", badge: "link", note: ".\\docs\\run-manual.ps1 重新產生" },
 
-      { id: "m-arch", group: "架構／設計", title: "architecture（HTML）", kind: "link", path: "/docs/architecture/architecture.html", badge: "link" },
-      { id: "m-dist", group: "架構／設計", title: "分散式系統落地", kind: "link", path: "/docs/architecture/distributed.html", badge: "link" },
+      { id: "m-arch", group: "架構／設計", title: "architecture（HTML）", kind: "link", path: "architecture/architecture.html", badge: "link" },
+      { id: "m-dist", group: "架構／設計", title: "分散式系統落地", kind: "link", path: "architecture/distributed.html", badge: "link" },
       { id: "m-fe-pages", group: "架構／設計", title: "前端頁面關係", kind: "link", path: "http://localhost:5173/blueprint#frontend-pages", badge: "link", note: "需 npm run dev" },
-      { id: "m-fe-pages-html", group: "架構／設計", title: "前端頁面關係（HTML §11）", kind: "link", path: "/docs/guides/k8s-complete-guide.html#s11", badge: "link" },
-      { id: "m-k8s-master", group: "架構／設計", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "/docs/guides/k8s-complete-guide.html", badge: "link", note: "K8s 總入口" },
-      { id: "m-k8s", group: "架構／設計", title: "K8s跑通與驗證技巧（故障 L0～L4）", kind: "link", path: "/docs/deploy/k8s-tips.html", badge: "link" },
-      { id: "m-intellij-k8s", group: "架構／設計", title: "IntelliJ 連 K8s", kind: "link", path: "/docs/guides/intellij-k8s.md", badge: "link" },
-      { id: "m-dd-k8s", group: "架構／設計", title: "兩套 K8s 大樓（Desktop Panel）", kind: "link", path: "/docs/guides/docker-desktop-k8s.md", badge: "link" },
-      { id: "m-bp-tour", group: "架構／設計", title: "藍圖完整教學導覽", kind: "link", path: "/docs/guides/blueprint-tour.md", badge: "link" },
-      { id: "m-interview", group: "架構／設計", title: "面試 Demo 簡易版", kind: "link", path: "/docs/guides/interview-demo-simple.md", badge: "link" },
-      { id: "m-docmap", group: "架構／設計", title: "文件完整度", kind: "link", path: "/docs/文件完整度.md", badge: "link" },
+      { id: "m-fe-pages-html", group: "架構／設計", title: "前端頁面關係（HTML §11）", kind: "link", path: "guides/k8s-complete-guide.html#s11", badge: "link" },
+      { id: "m-k8s-master", group: "架構／設計", title: "★ K8s 完整教學（單頁集中）", kind: "link", path: "guides/k8s-complete-guide.html", badge: "link", note: "K8s 總入口" },
+      { id: "m-k8s", group: "架構／設計", title: "K8s跑通與驗證技巧（故障 L0～L4）", kind: "link", path: "deploy/k8s-tips.html", badge: "link" },
+      { id: "m-intellij-k8s", group: "架構／設計", title: "IntelliJ 連 K8s", kind: "link", path: "guides/intellij-k8s.md", badge: "link" },
+      { id: "m-dd-k8s", group: "架構／設計", title: "兩套 K8s 大樓（Desktop Panel）", kind: "link", path: "guides/docker-desktop-k8s.md", badge: "link" },
+      { id: "m-bp-tour", group: "架構／設計", title: "藍圖完整教學導覽", kind: "link", path: "guides/blueprint-tour.md", badge: "link" },
+      { id: "m-interview", group: "架構／設計", title: "面試 Demo 簡易版", kind: "link", path: "guides/interview-demo-simple.md", badge: "link" },
+      { id: "m-docmap", group: "架構／設計", title: "文件完整度", kind: "link", path: "文件完整度.md", badge: "link" },
       { id: "m-blueprint-k8s", group: "架構／設計", title: "藍圖 SPA · K8s/Docker", kind: "link", path: "http://localhost:5173/blueprint#k8s-intellij", badge: "link", note: "需 npm run dev" },
-      { id: "m-stage", group: "架構／設計", title: "上線部署階段層次（MD）", kind: "link", path: "/docs/deploy/stages-doc.html", badge: "link" },
-      { id: "m-why", group: "架構／設計", title: "技術次序與架構為什麼", kind: "link", path: "/docs/guides/why.html", badge: "link" },
-      { id: "m-test", group: "架構／設計", title: "testing", kind: "link", path: "/docs/architecture/testing.html", badge: "link" },
-      { id: "m-verify", group: "架構／設計", title: "驗證設計", kind: "link", path: "/docs/architecture/verify-design.html", badge: "link" },
-      { id: "m-db", group: "架構／設計", title: "資料庫設計", kind: "link", path: "/docs/architecture/db.html", badge: "link" },
-      { id: "m-fusion", group: "架構／設計", title: "技術融合對照", kind: "link", path: "/docs/guides/fusion.html", badge: "link" },
-      { id: "m-story", group: "架構／設計", title: "產品劇情-前台與後台", kind: "link", path: "/docs/guides/story-ui.html", badge: "link" },
-      { id: "m-rbac", group: "架構／設計", title: "產品劇情與RBAC", kind: "link", path: "/docs/guides/story-rbac.html", badge: "link" },
-      { id: "m-spec", group: "架構／設計", title: "FinTechDemo SPEC", kind: "link", path: "/docs/guides/spec.html", badge: "link" },
-      { id: "m-portal-spec", group: "架構／設計", title: "統一學習入口說明", kind: "link", path: "/docs/index.html", badge: "link" }
+      { id: "m-stage", group: "架構／設計", title: "上線部署階段層次（MD）", kind: "link", path: "deploy/stages-doc.html", badge: "link" },
+      { id: "m-why", group: "架構／設計", title: "技術次序與架構為什麼", kind: "link", path: "guides/why.html", badge: "link" },
+      { id: "m-test", group: "架構／設計", title: "testing", kind: "link", path: "architecture/testing.html", badge: "link" },
+      { id: "m-verify", group: "架構／設計", title: "驗證設計", kind: "link", path: "architecture/verify-design.html", badge: "link" },
+      { id: "m-db", group: "架構／設計", title: "資料庫設計", kind: "link", path: "architecture/db.html", badge: "link" },
+      { id: "m-fusion", group: "架構／設計", title: "技術融合對照", kind: "link", path: "guides/fusion.html", badge: "link" },
+      { id: "m-story", group: "架構／設計", title: "產品劇情-前台與後台", kind: "link", path: "guides/story-ui.html", badge: "link" },
+      { id: "m-rbac", group: "架構／設計", title: "產品劇情與RBAC", kind: "link", path: "guides/story-rbac.html", badge: "link" },
+      { id: "m-spec", group: "架構／設計", title: "FinTechDemo SPEC", kind: "link", path: "guides/spec.html", badge: "link" },
+      { id: "m-portal-spec", group: "架構／設計", title: "統一學習入口說明", kind: "link", path: "index.html", badge: "link" }
     ];
 
     const GROUP_ORDER = ["API", "應用設定", "Compose／K8s", "教學 HTML", "架構／設計"];
@@ -323,6 +329,15 @@
         bodyEl.innerHTML =
           '<div class="gate">即將開啟：<code>' + escapeHtml(href) + "</code></div>" +
           '<p class="empty"><a class="btn primary" href="' + escapeHtml(href) + '">點此前往</a></p>';
+        return;
+      }
+
+      if (IS_FILE) {
+        // 瀏覽器禁止 file:// 頁面 fetch 其他檔案（CORS），頁內預覽只在 serve-docs 下可用
+        bodyEl.innerHTML =
+          '<div class="gate warn"><strong>雙擊開啟（file://）無法在頁內預覽原始檔</strong>，' +
+          '請按上方「原始檔另開」直接看檔案；要頁內預覽請在專案根執行 <code>.\\docs\\tools\\serve-docs.ps1</code>，' +
+          "再開 <code>http://127.0.0.1:5500/docs/index.html</code>。</div>";
         return;
       }
 

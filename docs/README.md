@@ -2,7 +2,7 @@
 
 > **推版前先看**：[文件完整度.md](文件完整度.md)  
 > **瀏覽入口**：[index.html](index.html)（可直接雙擊；Swagger／原始檔頁內預覽需 `.\docs\tools\serve-docs.ps1` → :5500）  
-> **操作手冊**：[manual/操作手冊.html](manual/操作手冊.html)（`.\docs\run-manual.ps1` 重產）
+> **操作手冊**：[manual/操作手冊.html](manual/操作手冊.html)（`.\docs\run-manual.ps1` 重產；前台 :5173 導航「操作手冊」按鈕直接開，由 `frontend/vite-manual-docs.js` 提供 `/manual/`）· 技術原理 [manual/截圖技術指導手冊.html](manual/截圖技術指導手冊.html)
 
 | 類型 | 路徑 | 說明 |
 |------|------|------|

@@ -37,8 +37,11 @@
 
       <p class="login-blueprint-link">
         <router-link to="/blueprint">系統運作藍圖</router-link>
-        <span> — 可不登入</span>
+        <span class="sep">·</span>
+        <a :href="demoLinks.manual" data-testid="login-manual" @click.prevent="openManual">操作手冊</a>
+        <span> — 皆可不登入</span>
       </p>
+      <p v-if="manualMsg" class="error">{{ manualMsg }}</p>
     </div>
 
     <DemoShortcutsPanel />
@@ -50,12 +53,14 @@
  * 【職責】登入 + 服務燈號（可一鍵確保 UP）+ Demo 快捷（登入後導向）。
  * 【技巧】登入成功讀 NEXT_PATH_KEY，進使用者先前點的 Trade／Portal／Audit。
  * 【概念】燈號 DOWN＝bootRun 沒開；用 doctor-demo -Fix／開啟Demo.cmd 拉起。
+ * 【手冊】「操作手冊」走 openExternal：先探測 /manual 再開新分頁，缺檔時就地提示原因。
  */
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { login } from '../api/client';
 import { useAuthStore } from '../stores/auth';
-import { NEXT_PATH_KEY } from '../config/demoLinks';
+import { NEXT_PATH_KEY, demoLinks, navDemoButtons } from '../config/demoLinks';
+import { openExternal } from '../utils/demoNav';
 import ServiceStatusPanel from '../components/ServiceStatusPanel.vue';
 import DemoShortcutsPanel from '../components/DemoShortcutsPanel.vue';
 
@@ -66,6 +71,12 @@ const password = ref('password');
 const showPassword = ref(false);
 const error = ref('');
 const loading = ref(false);
+const manualMsg = ref('');
+
+async function openManual() {
+  const btn = navDemoButtons.find((b) => b.id === 'manual');
+  manualMsg.value = (await openExternal(btn.href, btn.probe, btn.startHint)) || '';
+}
 
 async function onSubmit() {
   error.value = '';

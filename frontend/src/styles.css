@@ -975,6 +975,7 @@ tbody tr:hover { background: var(--surface2); }
   color: var(--muted);
 }
 .login-blueprint-link a { font-weight: 600; }
+.login-blueprint-link .sep { margin: 0 0.4rem; }
 
 /* Login Demo 快捷列 + 拓撲燈 */
 .login-page {
@@ -1381,6 +1382,18 @@ button.demo-nav-btn:hover:not(:disabled) {
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
 }
 button.demo-nav-btn:disabled { opacity: 0.6; cursor: wait; }
+/* 操作手冊：與觀測按鈕區隔（琥珀色），新手第一眼找得到 */
+button.demo-nav-btn--manual {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #b45309;
+}
+button.demo-nav-btn--manual:hover:not(:disabled) {
+  background: #d97706;
+  border-color: #b45309;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
+}
 .nav-status {
   margin: 0;
   padding: 0.45rem 1.5rem;

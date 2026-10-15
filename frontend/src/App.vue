@@ -12,6 +12,8 @@
           :key="btn.id"
           type="button"
           class="demo-nav-btn"
+          :class="{ 'demo-nav-btn--manual': btn.id === 'manual' }"
+          :data-testid="'nav-' + btn.id"
           :title="btn.hint"
           :disabled="navBusy === btn.id"
           @click="onNavClick(btn)"

@@ -34,14 +34,29 @@ export const demoLinks = {
   docsCodeGraphic: 'http://127.0.0.1:5500/docs/portals/codeGraphic.html',
   docsJavadoc: 'http://127.0.0.1:5500/docs/javadoc/index.html',
   docsTestUnit: 'http://127.0.0.1:5500/docs/portals/test-reports.html#unit',
-  docsTestIntegration: 'http://127.0.0.1:5500/docs/portals/test-reports.html#integration'
+  docsTestIntegration: 'http://127.0.0.1:5500/docs/portals/test-reports.html#integration',
+  // 同源相對路徑：Vite manualDocs 外掛把 /manual/* 對到 docs/manual（換埠／K8s 前台都不必改）
+  manual: '/manual/操作手冊.html',
+  manualGuide: '/manual/截圖技術指導手冊.html'
 };
+
+const MANUAL_START_HINT =
+  'Vite 前台（:5173）才有 /manual；手冊重產：.\\docs\\run-manual.ps1（Docker 前台映像不含手冊）';
 
 /**
  * 頂欄按鈕。
  * kind: external＝先探測再開；spa＝router；panel＝展開 Demo 快捷
  */
 export const navDemoButtons = [
+  {
+    id: 'manual',
+    label: '操作手冊',
+    kind: 'external',
+    href: demoLinks.manual,
+    probe: demoLinks.manual,
+    hint: '自動截圖操作手冊（新分頁）：每一步怎麼點、看哪裡',
+    startHint: MANUAL_START_HINT
+  },
   {
     id: 'grafana',
     label: 'Grafana',
@@ -159,6 +174,13 @@ export const loginDemoGroups = [
   {
     title: '學習文件',
     items: [
+      { label: '操作手冊', href: demoLinks.manual, probe: demoLinks.manual, startHint: MANUAL_START_HINT },
+      {
+        label: '截圖技術指導',
+        href: demoLinks.manualGuide,
+        probe: demoLinks.manualGuide,
+        startHint: MANUAL_START_HINT
+      },
       {
         label: 'K8s 完整教學',
         href: demoLinks.docsK8sCompleteGuide,

@@ -8,10 +8,23 @@ import { nextTick } from 'vue';
 import { scrollToId, scrollToSelector } from './jqueryDom';
 
 /**
- * 【目的】探測 URL 是否可連（同源用 fetch；跨源只要不是 network error 也算可試開）。
+ * 【目的】探測 URL 是否可連（同源看 HTTP 狀態；跨源只要不是 network error 也算可試開）。
+ * 【技巧】同源（如 /manual/操作手冊.html）必須看 res.ok：no-cors 對 404 也會「成功」，
+ *         會把不存在的手冊誤判成可開。
  */
 export async function probeUrl(url) {
   if (!url) return false;
+  if (isSameOrigin(url)) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      const res = await fetch(url, { method: 'GET', signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 2500);
@@ -29,6 +42,14 @@ export async function probeUrl(url) {
     } catch {
       return false;
     }
+  }
+}
+
+function isSameOrigin(url) {
+  try {
+    return new URL(url, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
   }
 }
 

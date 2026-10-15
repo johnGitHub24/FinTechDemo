@@ -62,7 +62,9 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$html = Join-Path $PSScriptRoot 'manual\操作手冊.html'
+# PowerShell 5 reads BOM-less UTF-8 as ANSI: build the Chinese file name from code points instead of a literal
+$manualName = [string]::new([char[]](0x64CD, 0x4F5C, 0x624B, 0x518A)) + '.html'
+$html = Join-Path $PSScriptRoot ('manual\' + $manualName)
 Write-Host ''
 Write-Host "[OK] manual: $html" -ForegroundColor Green
 if ($Open) { Start-Process $html }

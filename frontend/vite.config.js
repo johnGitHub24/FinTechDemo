@@ -2,12 +2,14 @@
  * 【職責】Vite 開發伺服器與前端建置設定。
  * 【主要匯出】Vue 外掛、開發埠、後端 API／Demo proxy。
  * 【與後端關係】/api → order；/proxy/* → 各服務 health 與 Demo API（免 CORS）。
+ * 【手冊】/manual/* → ../docs/manual（manualDocs 外掛；build 時複製進 dist/manual）。
  */
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import manualDocs from './vite-manual-docs.js';
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), manualDocs()],
   server: {
     port: 5173,
     strictPort: true,

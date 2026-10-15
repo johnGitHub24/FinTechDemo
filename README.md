@@ -49,7 +49,8 @@ cd ..\EngineeringOS\eos-minimal\hooks
 |------|------|
 | [FinTechDemo-SPEC.md](FinTechDemo-SPEC.md) | **主規格（權威）** |
 | [docs/index.html](docs/index.html) | 學習書櫃（本專案唯一 HTML 入口；可直接雙擊開） |
-| [docs/manual/操作手冊.html](docs/manual/操作手冊.html) | **操作手冊**（自動截圖＋編號標註＋導覽圖；[Markdown 版](docs/manual/操作手冊.md)）· 重產 `.\docs\run-manual.ps1 -Open` |
+| [docs/manual/操作手冊.html](docs/manual/操作手冊.html) | **操作手冊**（自動截圖＋編號標註＋導覽圖；[Markdown 版](docs/manual/操作手冊.md)）· 重產 `.\docs\run-manual.ps1 -Open` · 前台導航「操作手冊」按鈕／登入頁連結直接開（Vite `/manual/`） |
+| [docs/manual/截圖技術指導手冊.html](docs/manual/截圖技術指導手冊.html) | 手冊**怎麼做出來**：Puppeteer／劇本／紅框／導覽圖的技術與流程（[Markdown 版](docs/manual/截圖技術指導手冊.md)） |
 | [docs/文件完整度.md](docs/文件完整度.md) | **文件地圖／單一真相／勿重複維護** |
 | [scripts/README.md](scripts/README.md) | Pure check／bootRun |
 | [demo/README.md](demo/README.md) | Demo（可選）· `platform-run.properties` |

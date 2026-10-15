@@ -43,7 +43,7 @@ export const steps = [
       { sel: '.password-field', text: '密碼欄：兩個種子帳號都是 password；右側眼睛圖示可切換顯示' },
       { sel: '.login-card > button', text: '登入：成功後回到你原本想去的頁面（預設交易前台）' },
       { sel: '.login-topo', text: '服務燈號：Order／Risk／Gateway… 各服務的 health；紅燈代表該服務沒啟動' },
-      { sel: '.login-blueprint-link', text: '系統運作藍圖：不用登入也能看' }
+      { sel: '.login-blueprint-link', text: '系統運作藍圖、操作手冊（就是本手冊）：不用登入也能看' }
     ],
     purpose: '所有功能都要先登入（JWT）。登入頁同時是「服務是否就緒」的儀表板：先看燈號，再登入。',
     ops: ['開啟 http://localhost:5173/login', '確認服務燈號為綠色（至少 Order 與 Risk）', '輸入帳號、密碼後按「登入」'],
@@ -82,13 +82,14 @@ export const steps = [
     },
     callouts: [
       { sel: '.app-nav', text: '導覽列：交易前台／系統運作藍圖／會員後台；右側是登入者與登出' },
+      { sel: '[data-testid="nav-manual"]', text: '操作手冊：新分頁開啟本手冊，邊看邊操作' },
       { sel: FORM, text: '下單表單：標的、方向、數量、價格（選標的會自動帶入參考價）' },
       { sel: PENDING_CARD, text: '進行中：只列 PENDING，可對自己的單按「成交」或「取消」' },
       { sel: ALL_CARD, text: '我的訂單（含結果）：所有狀態，與會員後台「交易歷史」同一支 API' },
       { sel: '.story-panel', text: '後端過程面板：每次操作後顯示後端經過哪些服務、目前部署階梯' }
     ],
     purpose: '交易前台是主要工作區：左邊下單與看單，右邊即時解說後端發生什麼事。',
-    ops: ['登入 trader1', '導覽列點「交易前台」'],
+    ops: ['登入 trader1', '導覽列點「交易前台」', '需要對照步驟時點導覽列「操作手冊」（新分頁）'],
     expect: (s) => `看到下單表單與兩張訂單表；本次截圖時全部訂單共 ${s.allTotal ?? '?'} 筆。`,
     cases: ['ORDER-008', 'FLOW-001'],
     api: 'GET /api/market/symbols、GET /api/orders?page=&size=&status='

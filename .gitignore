@@ -24,6 +24,7 @@ docs/javadoc/
 docs/tools/node_modules/
 docs/_md/
 docs/tools/package-lock.json
+docs/manual/shots/_fail-*.png
 logs/
 
 

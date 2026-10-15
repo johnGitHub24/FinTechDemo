@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinTechDemo · 畫面截圖導覽 — 技術指導手冊</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--surface2:#eef2f6;--border:#d5dde6;--text:#1f2937;--muted:#5b6b7c;--accent:#0d7377;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.75}
+header.top{border-bottom:1px solid var(--border);background:linear-gradient(135deg,#e6f3f2 0%,#e8eef5 55%,#f5f7fa 100%);padding:.9rem 1.25rem}
+header.top .links a{color:var(--accent);text-decoration:none;margin-right:.85rem;font-size:.85rem}
+main{max-width:980px;margin:0 auto;padding:1.25rem 1.5rem 3rem}
+h1{font-size:1.6rem;border-bottom:2px solid var(--accent);padding-bottom:.4rem}h2{font-size:1.25rem;color:#0f4c5c;margin-top:2rem}h3{font-size:1.05rem;color:var(--accent)}
+blockquote{border-left:3px solid var(--warn);background:var(--surface2);margin:.75rem 0;padding:.5rem .9rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:.85rem 0;background:var(--surface)}th,td{border:1px solid var(--border);padding:.4rem .55rem;vertical-align:top;text-align:left}th{background:var(--surface2);color:var(--accent)}
+code{background:#e8eef3;padding:.1rem .35rem;border-radius:4px;font-size:.86em;color:#0f4c5c}
+pre{background:#1e293b;color:#e2e8f0;padding:.9rem 1rem;border-radius:8px;overflow-x:auto;font-size:.82rem}pre code{background:transparent;color:inherit;padding:0}
+img{max-width:100%;border:1px solid var(--border);border-radius:8px}a{color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+.mermaid{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.85rem;margin:.85rem 0;text-align:center}
+</style></head><body>
+<header class="top"><div class="links"><a href="../index.html">學習書櫃</a><a href="操作手冊.html">操作手冊</a><a href="截圖技術指導手冊.md">Markdown 原稿</a></div></header>
+<main>
+<h1>畫面截圖導覽 — 技術指導手冊</h1>
+<blockquote>
+<p>對象：要看懂、維護或移植「自動操作手冊」的開發者。<br>目的：說清楚<strong>用了哪些技術框架</strong>、<strong>每一段在做什麼</strong>、<strong>一次產生的完整過程</strong>，以及常見的坑。<br>產物本身請看 <a href="%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html">操作手冊.html</a>；本文件講的是「它怎麼做出來的」。<br>HTML 版：<a href="%E6%88%AA%E5%9C%96%E6%8A%80%E8%A1%93%E6%8C%87%E5%B0%8E%E6%89%8B%E5%86%8A.html">截圖技術指導手冊.html</a>（由本 MD 轉出：<code>node docs/manual/build-guide.mjs</code>）</p>
+</blockquote>
+<hr>
+<h2>1. 一句話說明</h2>
+<p>用 <strong>Node.js 腳本驅動 Puppeteer 控制真的 Chrome</strong>，照著一份<strong>劇本</strong>（<code>flows.mjs</code>）依序登入、下單、成交、取消…；每一步截圖前在網頁上<strong>暫時注入編號紅框</strong>，截完移除；全部跑完後用同一份劇本產出<strong>導覽圖＋HTML 手冊＋Markdown 手冊</strong>。</p>
+<p><img src="shots/00-overview.png" alt="導覽圖（由同一支程式自動產生）"></p>
+<hr>
+<h2>2. 技術棧總覽</h2>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>技術</th>
+<th>在這裡的用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>外層入口</td>
+<td><strong>PowerShell</strong>（<code>docs/run-manual.ps1</code>）</td>
+<td>檢查各服務 health、首次自動 <code>npm install</code>、呼叫 Node、失敗時提示 <code>_fail</code> 截圖</td>
+</tr>
+<tr>
+<td>執行環境</td>
+<td><strong>Node.js</strong>（ES Module，<code>.mjs</code>）</td>
+<td>跑劇本與產生器；<code>import</code>／<code>top-level await</code></td>
+</tr>
+<tr>
+<td>瀏覽器自動化</td>
+<td><strong>Puppeteer 24</strong>（<code>docs/ui-smoke/package.json</code> 釘版本）</td>
+<td>透過 <strong>Chrome DevTools Protocol（CDP）</strong> 控制 Chrome：開頁、點擊、打字、hover、等待、截圖</td>
+</tr>
+<tr>
+<td>瀏覽器</td>
+<td><strong>Chrome for Testing</strong>（Puppeteer 安裝時自動下載）</td>
+<td>預設 <strong>headless</strong>（無視窗）；<code>-Headed</code> 可看實際操作</td>
+</tr>
+<tr>
+<td>被測對象</td>
+<td>Vue 3 SPA（Vite :5173）＋ Spring Boot 微服務（order :8081／risk :8082／account :8084）</td>
+<td>真開埠：截到的是真實畫面與真實資料</td>
+</tr>
+<tr>
+<td>畫面標註</td>
+<td><strong>DOM API</strong>：<code>getBoundingClientRect</code>、絕對定位 <code>div</code></td>
+<td>在要說明的元素外畫紅框＋編號圓點</td>
+</tr>
+<tr>
+<td>文件輸出</td>
+<td>JS <strong>Template literal</strong> 組 HTML；字串陣列組 Markdown</td>
+<td>不依賴樣板引擎，單檔可讀</td>
+</tr>
+<tr>
+<td>流程圖</td>
+<td><strong>Mermaid</strong>（MD 版 <code>flowchart</code>）＋ 自製 HTML 導覽圖（再截成 PNG）</td>
+<td>GitHub／IDE 看 MD 也有圖</td>
+</tr>
+<tr>
+<td>中文說明來源</td>
+<td><code>frontend/public/code-trace.json</code></td>
+<td>「背後程式」段落直接重用 hover 呼叫鏈的中文，不寫第二份</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>為什麼選 Puppeteer？</strong> 官方維護、跟 Chrome 版本綁定、API 直接對應 CDP；Node 生態與前端同語言。<br>同類替代：Playwright（多瀏覽器、API 相似）、Selenium（多語言、較重）。本專案 UI Smoke 已用 Puppeteer，手冊<strong>共用同一份</strong> <code>docs/ui-smoke/node_modules</code>，不多裝一套。</p>
+</blockquote>
+<hr>
+<h2>3. 檔案分工</h2>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>角色</th>
+<th>會不會常改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../run-manual.ps1"><code>docs/run-manual.ps1</code></a></td>
+<td>入口：檢查服務 → 安裝依賴 → 執行 → 回報</td>
+<td>很少</td>
+</tr>
+<tr>
+<td><a href="flows.mjs"><code>docs/manual/flows.mjs</code></a></td>
+<td><strong>劇本（唯一真相）</strong>：章節、每一步要做什麼、框哪裡、旁白</td>
+<td><strong>畫面／功能改了就改這裡</strong></td>
+</tr>
+<tr>
+<td><a href="build-manual.mjs"><code>docs/manual/build-manual.mjs</code></a></td>
+<td>執行器＋產生器：共用動作 <code>ui</code>、畫紅框、截圖、輸出 HTML／MD</td>
+<td>加新的共用動作時</td>
+</tr>
+<tr>
+<td><a href="../ui-smoke/package.json"><code>docs/ui-smoke/package.json</code></a></td>
+<td>釘 Puppeteer 版本（與 UI Smoke 共用）</td>
+<td>升級時</td>
+</tr>
+<tr>
+<td><code>docs/manual/shots/*.png</code></td>
+<td>產物：每步截圖、<code>00-overview.png</code> 導覽圖</td>
+<td>勿手改</td>
+</tr>
+<tr>
+<td><code>docs/manual/操作手冊.html</code>／<code>.md</code></td>
+<td>產物：兩份手冊</td>
+<td>勿手改</td>
+</tr>
+</tbody></table>
+<p><strong>原則：劇本描述「做什麼」，執行器負責「怎麼做」。</strong> 劇本裡看不到 sleep、座標、retry；那些都封裝在 <code>build-manual.mjs</code>。</p>
+<hr>
+<h2>4. 一次產生的完整過程</h2>
+<div class="mermaid">flowchart TD
+  A["run-manual.ps1"] --> B{"order／risk／account／Vite<br/>health 都 200？"}
+  B -- 否 --> X["停止：提示 .\開啟Demo.cmd"]
+  B -- 是 --> C{"docs/ui-smoke/node_modules<br/>有 puppeteer？"}
+  C -- 否 --> D["npm install（一次性）"]
+  C -- 是 --> E["node build-manual.mjs"]
+  D --> E
+  E --> F["puppeteer.launch<br/>headless・1440×900"]
+  F --> G["建立無痕 context ＋ 新分頁"]
+  G --> H["依 flows.mjs steps 逐步"]
+  H --> I["step.run：真的操作瀏覽器"]
+  I --> J["capture：移開滑鼠 → 捲動 → 注入紅框 → 截圖 → 移除紅框"]
+  J --> H
+  H -- 全部完成 --> K["寫出 操作手冊.html"]
+  K --> L["用同一個瀏覽器開這份 HTML<br/>對 #overview 元素截圖 → 00-overview.png"]
+  L --> M["寫出 操作手冊.md（含 Mermaid）"]
+  I -. 任一步失敗 .-> Y["存 shots/_fail-（步驟 id）.png<br/>exit 1，不輸出半套手冊"]
+  J -. 紅框元素找不到／超出畫面 .-> Y
+</div>
+<h3>時序（以「送出 PENDING 訂單」一步為例）</h3>
+<div class="mermaid">sequenceDiagram
+  participant S as flows.mjs（劇本）
+  participant U as build-manual.mjs（ui）
+  participant C as Chrome（Puppeteer）
+  participant V as Vue 前端 :5173
+  participant O as order-service :8081
+  S->>U: createOrder({AAPL, BUY, 10})
+  U->>C: select 標的／方向、type 數量
+  par 同時進行（避免漏接回應）
+    U->>C: waitForResponse(POST /api/orders)
+    U->>C: click 送出 PENDING
+  end
+  C->>V: 點擊事件
+  V->>O: POST /api/orders
+  O-->>V: 201 { id: 13, status: PENDING }
+  C-->>U: 回應（拿到真實訂單 ID）
+  U->>C: waitForFunction（進行中表格出現 13 號單）
+  U-->>S: 回傳 "13" 存進 state.pendingId
+  S->>U: tagRow → 該列加 data-manual 標記
+  U->>C: 注入紅框 → screenshot → 移除紅框
+</div>
+<hr>
+<h2>5. 核心技術逐項說明</h2>
+<h3>5.1 啟動瀏覽器</h3>
+<pre><code class="language-js">const browser = await puppeteer.launch({
+  headless: !headed,                       // 預設無視窗；-Headed 可觀看
+  defaultViewport: { width: 1440, height: 900 },
+  slowMo: headed ? 40 : 0                  // 觀看模式放慢每個動作
+});
+const page = await (await browser.createBrowserContext()).newPage();
+</code></pre>
+<ul>
+<li><strong><code>createBrowserContext()</code>＝無痕視窗。</strong> 一般 context 打字登入後，Chrome 會跳「儲存密碼？」泡泡，之後頁面<strong>收不到任何滑鼠事件</strong>（hover 全失效）。無痕不會跳。</li>
+<li><code>page.on(&#39;console&#39;, …)</code> 把瀏覽器 console error 印到終端，前端出錯時一眼看到。</li>
+</ul>
+<h3>5.2 等待策略：等「看得到的結果」，不寫死 sleep</h3>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>API</th>
+<th>為什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>元素出現且可見</td>
+<td><code>page.waitForSelector(sel, { visible: true })</code></td>
+<td>SPA 換頁後元素晚一點才渲染</td>
+</tr>
+<tr>
+<td>點擊後等 API 回應</td>
+<td><code>Promise.all([page.waitForResponse(cond), page.click(btn)])</code></td>
+<td><strong>先掛監聽再點</strong>，回應太快也不會漏接</td>
+</tr>
+<tr>
+<td>等畫面狀態改變</td>
+<td><code>page.waitForFunction(fn, opts, ...args)</code></td>
+<td>例如「全部訂單表裡 #13 的狀態變 ACCEPTED」</td>
+</tr>
+<tr>
+<td>等網路靜止</td>
+<td><code>page.waitForNetworkIdle({ idleTime: 300 })</code></td>
+<td>列表重新查詢完才截圖</td>
+</tr>
+<tr>
+<td>換頁</td>
+<td><code>page.goto(url, { waitUntil: &#39;networkidle2&#39; })</code></td>
+<td>首屏 API 大致完成</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>固定 <code>sleep</code> 只用在極少數「動畫／提示框淡入」（150～250ms）。其他情況寫死秒數：機器快時浪費、機器慢時失敗。</p>
+</blockquote>
+<h3>5.3 從 API 回應拿資料，而不是猜畫面</h3>
+<pre><code class="language-js">const [resp] = await Promise.all([
+  page.waitForResponse((r) =&gt; /\/api\/orders$/.test(r.url()) &amp;&amp; r.request().method() === &#39;POST&#39;),
+  page.click(&#39;[data-testid=&quot;btn-create&quot;]&#39;)
+]);
+const { id } = await resp.json();   // 真實的新訂單 ID
+</code></pre>
+<ul>
+<li>新訂單 ID 取自 <strong>POST 回應本體</strong>，不靠「列表第一列」猜（排序或分頁一變就錯）。</li>
+<li>取到的值存進 <code>state</code>，後續步驟（成交、取消）與旁白文字都用它。</li>
+</ul>
+<h3>5.4 旁白不寫死數字：<code>(s) =&gt; 字串</code></h3>
+<pre><code class="language-js">callouts: [
+  { sel: &#39;tr[data-manual=&quot;pending-new&quot;]&#39;, text: (s) =&gt; `新訂單 #${s.pendingId} 出現在「進行中」` }
+],
+expect: (s) =&gt; `進行中列表多一筆 #${s.pendingId}。`
+</code></pre>
+<p><code>build-manual.mjs</code> 的 <code>resolve(v, s)</code>：值是函式就帶入執行期 <code>state</code> 呼叫，否則原樣使用。訂單 ID、餘額每次重跑都不同，手冊永遠與截圖一致。</p>
+<h3>5.5 畫編號紅框（截完即移除）</h3>
+<p>在頁面內執行（<code>page.evaluate(drawCallouts, selectors, viewportOnly)</code>）：</p>
+<pre><code class="language-js">const r = el.getBoundingClientRect();            // 元素相對「可視區」的位置
+const x = r.left + window.scrollX;               // 換算成「整頁」座標
+const y = r.top + window.scrollY;
+box.style.cssText = `position:absolute;left:${x-4}px;top:${y-4}px;width:${r.width+8}px;height:${r.height+8}px;border:3px solid #ff3b30`;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>技巧</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一個覆蓋層 <code>#__manual_anno</code></td>
+<td><code>position:absolute</code>、<code>z-index:2147483647</code>（最大值）蓋在最上層</td>
+</tr>
+<tr>
+<td><code>pointer-events:none</code></td>
+<td>紅框不會擋住 hover／點擊，也不會讓提示框消失</td>
+</tr>
+<tr>
+<td>編號圓點</td>
+<td>左上角紅底白字 1、2、3…，與手冊「畫面標註」清單一一對應</td>
+</tr>
+<tr>
+<td><strong>不改前端原始碼</strong></td>
+<td>紅框只在截圖那一瞬間存在，截完 <code>remove()</code></td>
+</tr>
+<tr>
+<td>防呆</td>
+<td>找不到元素 → <code>missing</code>；viewport 截圖但元素在畫面外 → <code>outside</code>；兩者都<strong>直接失敗</strong></td>
+</tr>
+</tbody></table>
+<h3>5.6 截圖：整頁或可視區</h3>
+<table>
+<thead>
+<tr>
+<th>劇本欄位</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shot: &#39;viewport&#39;</code></td>
+<td>只截 1440×900 可視區；紅框超出範圍會失敗</td>
+</tr>
+<tr>
+<td><code>shot: &#39;full&#39;</code></td>
+<td><code>fullPage: true</code> 整頁長圖</td>
+</tr>
+<tr>
+<td><code>scrollTo: selector</code></td>
+<td>截圖前把該元素捲到頂端（再往上留 90px 給導覽列）</td>
+</tr>
+<tr>
+<td><code>keepScroll: true</code></td>
+<td>不捲回頂端、不移開滑鼠（hover 提示一捲動／滑鼠離開就收起）</td>
+</tr>
+</tbody></table>
+<p>非 hover 步驟截圖前會先 <code>page.mouse.move(2, 2)</code>，並等提示框 <code>hidden</code>，避免殘留的 tooltip 入鏡。</p>
+<h3>5.7 hover 截圖（呼叫鏈提示框）</h3>
+<p><img src="shots/04-hover-trace.png" alt="hover 呼叫鏈"></p>
+<pre><code class="language-js">await el.evaluate((e) =&gt; e.scrollIntoView({ block: &#39;center&#39; }));
+await nextFrames(page);   // 等兩個 requestAnimationFrame
+await el.hover();
+await page.waitForSelector(`[data-testid=&quot;trace-tip&quot;][data-trace-key=&quot;${traceKey}&quot;]`, { visible: true });
+</code></pre>
+<ul>
+<li><strong>為什麼要等兩個 frame？</strong> <code>scroll</code> 事件是非同步派送的；若 hover 之後才收到，元件的「捲動即收起」邏輯會把剛出現的提示框關掉。</li>
+<li>用 <code>data-trace-key</code> 確認出現的是<strong>指定那一顆按鈕</strong>的提示，不是別的。</li>
+</ul>
+<h3>5.8 在表格中定位某一列：<code>tagRow</code></h3>
+<p>表格列沒有穩定 id，劇本需要「#13 那一列」：</p>
+<pre><code class="language-js">const tr = [...document.querySelectorAll(`${card} tbody tr`)]
+  .find((r) =&gt; r.children[1]?.textContent.trim() === oid);
+tr.setAttribute(&#39;data-manual&#39;, &#39;pending-new&#39;);
+</code></pre>
+<p>之後紅框與點擊都用 <code>tr[data-manual=&quot;pending-new&quot;]</code>。同名標記會先清掉，避免框到舊列。</p>
+<h3>5.9 導覽圖：程式「截自己」</h3>
+<ol>
+<li>先把 <code>操作手冊.html</code> 寫好（裡面有 <code>#overview</code>：每章一列縮圖＋箭頭＋訂單狀態機）。</li>
+<li>用同一個瀏覽器開這份檔案：<code>goto(pathToFileURL(htmlFile).href)</code>（Node 內建 <code>node:url</code>，自動轉成 <code>file:</code> 網址，不寫死路徑）。</li>
+<li><code>elementHandle.screenshot()</code> 只截 <code>#overview</code> 這個區塊 → <code>shots/00-overview.png</code>。</li>
+</ol>
+<p>HTML 版導覽圖可點擊跳到步驟；MD 版放這張 PNG＋一段 Mermaid <code>flowchart</code>（GitHub／IDE 都能看）。</p>
+<h3>5.10 兩份輸出</h3>
+<table>
+<thead>
+<tr>
+<th>輸出</th>
+<th>做法</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTML</td>
+<td>Template literal；<code>esc()</code> 轉義 <code>&amp; &lt; &gt; &quot;</code>；反引號文字轉 <code>&lt;code&gt;</code></td>
+<td>單檔、內嵌 CSS；圖片 <code>shots/…</code> 相對路徑 → 雙擊 <code>file://</code> 也能開</td>
+</tr>
+<tr>
+<td>Markdown</td>
+<td>字串陣列 <code>join(&#39;\n&#39;)</code>；①②③ 圓圈數字對應紅框；<code>&lt;details&gt;</code> 收合「背後程式」</td>
+<td>目錄錨點照 <strong>GitHub 規則</strong>：去標點、每個空白換成一個 <code>-</code>（不合併）</td>
+</tr>
+</tbody></table>
+<h3>5.11 重用 <code>code-trace.json</code> 的中文</h3>
+<p>劇本 step 寫 <code>traceKey: &#39;order:ACCEPTED&#39;</code>，產生器到 <code>frontend/public/code-trace.json</code> 讀：</p>
+<ul>
+<li><code>traces[key].zh</code>：這個動作的一句話說明</li>
+<li><code>traces[key].paths[].entry</code>：入口（HTTP 方法＋路徑／Kafka topic／排程）→ <code>entries</code> 的中文</li>
+<li><code>traces[key].paths[].chain</code>：每一格 <code>類別#方法</code> → <code>methods</code> 的中文</li>
+</ul>
+<p><strong>同一份中文同時服務「畫面 hover」與「手冊背後程式」</strong>，改名時 CodeTraceMapTest 會擋。</p>
+<h3>5.12 失敗即停，不產出半套手冊</h3>
+<pre><code class="language-js">} catch (err) {
+  console.error(&#39;MANUAL_FAILED:&#39;, current.st.id, err.message);
+  await current.page.screenshot({ path: `shots/_fail-${current.st.id}.png`, fullPage: true });
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}
+</code></pre>
+<p>畫面改版、selector 對不上 → 產生失敗並留下當下畫面；<strong>手冊不會悄悄過期</strong>。</p>
+<hr>
+<h2>6. 劇本欄位規格（<code>flows.mjs</code> 的 <code>steps[]</code>）</h2>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>型別</th>
+<th>必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>✔</td>
+<td>唯一；截圖檔名 <code>NN-&lt;id&gt;.png</code>、HTML 錨點 <code>#step-&lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>chapter</code></td>
+<td>string</td>
+<td>✔</td>
+<td>對應 <code>chapters[].id</code>；章節順序＝系統功能順序</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>string</td>
+<td>✔</td>
+<td>步驟標題</td>
+</tr>
+<tr>
+<td><code>shot</code></td>
+<td><code>&#39;viewport&#39;</code>／<code>&#39;full&#39;</code></td>
+<td>✔</td>
+<td>截圖範圍</td>
+</tr>
+<tr>
+<td><code>scrollTo</code></td>
+<td>selector</td>
+<td></td>
+<td>截圖前捲到此元素</td>
+</tr>
+<tr>
+<td><code>keepScroll</code></td>
+<td>boolean</td>
+<td></td>
+<td>hover 步驟用</td>
+</tr>
+<tr>
+<td><code>traceKey</code></td>
+<td>string</td>
+<td></td>
+<td>指向 <code>code-trace.json</code>，產出「背後程式」</td>
+</tr>
+<tr>
+<td><code>run({ ui, state })</code></td>
+<td>async 函式</td>
+<td>✔</td>
+<td>只寫「使用者做什麼」；用 <code>ui.*</code> 共用動作</td>
+</tr>
+<tr>
+<td><code>callouts[]</code></td>
+<td><code>{ sel, text }</code></td>
+<td>✔</td>
+<td>紅框目標與說明；<code>text</code> 可為 <code>(s) =&gt; …</code></td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>string／函式</td>
+<td>✔</td>
+<td>這一步的目的</td>
+</tr>
+<tr>
+<td><code>ops</code></td>
+<td>string[]／函式</td>
+<td>✔</td>
+<td>使用者操作步驟</td>
+</tr>
+<tr>
+<td><code>expect</code></td>
+<td>string／函式</td>
+<td>✔</td>
+<td>預期結果</td>
+</tr>
+<tr>
+<td><code>cases</code></td>
+<td>string[]</td>
+<td>✔</td>
+<td>對應驗收 Case ID（可空陣列）</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>string</td>
+<td>✔</td>
+<td>背後 API</td>
+</tr>
+</tbody></table>
+<h3><code>ui</code> 共用動作（<code>build-manual.mjs</code> 的 <code>createUi</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>動作</th>
+<th>做什麼</th>
+<th>完成條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>goto(path)</code></td>
+<td>開頁</td>
+<td><code>networkidle2</code></td>
+</tr>
+<tr>
+<td><code>logoutToLogin()</code></td>
+<td>清 localStorage／sessionStorage、開 hover 開關、回登入頁</td>
+<td>服務燈號出現</td>
+</tr>
+<tr>
+<td><code>login(user)</code></td>
+<td>清空預填 → 打帳密 → 登入</td>
+<td>離開 <code>/login</code> 且拿到 JWT</td>
+</tr>
+<tr>
+<td><code>openTrade()</code></td>
+<td>開交易前台</td>
+<td>表單選單載入、網路靜止</td>
+</tr>
+<tr>
+<td><code>createOrder(order)</code></td>
+<td>下單</td>
+<td>POST 成功、新 ID 出現在「進行中」；回傳 ID</td>
+</tr>
+<tr>
+<td><code>createOrderExpectError(order)</code></td>
+<td>送出預期失敗的單</td>
+<td>HTTP 400、紅字出現；回傳紅字內容</td>
+</tr>
+<tr>
+<td><code>execute(id)</code>／<code>cancel(id)</code></td>
+<td>對某列按成交／取消</td>
+<td>對應 API 回應 OK</td>
+</tr>
+<tr>
+<td><code>waitStatus(id, status)</code></td>
+<td>等狀態變更</td>
+<td>全部訂單表該列狀態＝目標</td>
+</tr>
+<tr>
+<td><code>tagRow(card, id, tag)</code></td>
+<td>標記某一列</td>
+<td>找到就加 <code>data-manual</code></td>
+</tr>
+<tr>
+<td><code>hover(sel, traceKey)</code></td>
+<td>滑過並等提示框</td>
+<td>指定 <code>data-trace-key</code> 的提示可見</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. 實作範例：新增一個步驟</h2>
+<p>需求：在「成交 ACCEPTED」之後，多截一張「會員後台持倉」。</p>
+<pre><code class="language-js">// docs/manual/flows.mjs → steps[] 適當位置
+{
+  id: &#39;portal-position&#39;,
+  chapter: &#39;portal&#39;,
+  title: &#39;持倉增加&#39;,
+  shot: &#39;viewport&#39;,
+  async run({ ui }) {
+    await ui.goto(&#39;/portal&#39;);
+    await ui.page.waitForSelector(&#39;.position-table&#39;, { visible: true });
+  },
+  callouts: [
+    { sel: &#39;.position-table&#39;, text: (s) =&gt; `剛成交的 #${s.pendingId} 讓 AAPL 持倉增加` }
+  ],
+  purpose: &#39;確認成交後帳本同步更新。&#39;,
+  ops: [&#39;導覽列點「會員後台」&#39;, &#39;看持倉表&#39;],
+  expect: &#39;AAPL 數量比成交前多 10。&#39;,
+  cases: [&#39;LEDGER-001&#39;],
+  api: &#39;GET /api/accounts/me/positions&#39;
+}
+</code></pre>
+<p>然後執行：</p>
+<pre><code class="language-powershell">.\docs\run-manual.ps1 -Headed   # 第一次建議看著跑
+.\docs\run-manual.ps1 -Open     # 正式產生並開啟
+</code></pre>
+<blockquote>
+<p>範例中的 selector／API 為示意；請以實際畫面為準。若需要新的共用動作（例如切換分頁），加在 <code>createUi</code> 而不是寫在劇本裡。</p>
+</blockquote>
+<hr>
+<h2>8. 常見坑與解法</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>原因</th>
+<th>解法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hover 完全沒反應</td>
+<td>一般 context 跳「儲存密碼」泡泡，吃掉滑鼠事件</td>
+<td>用 <code>browser.createBrowserContext()</code>（無痕）</td>
+</tr>
+<tr>
+<td>登入 401，帳號變 <code>trader1trader1</code></td>
+<td>輸入框有預設值，<code>type</code> 是<strong>接著打</strong></td>
+<td>先清空（設值＋派送 <code>input</code> 事件，讓 Vue v-model 同步）再打</td>
+</tr>
+<tr>
+<td>截圖有殘留提示框</td>
+<td>上一步 hover 的 tooltip 還在</td>
+<td>非 hover 步驟先移開滑鼠並等提示 <code>hidden</code></td>
+</tr>
+<tr>
+<td>hover 提示一出現就消失</td>
+<td>捲動事件晚到，觸發「捲動即收起」</td>
+<td>捲動後等兩個 animation frame 再 hover；截圖用 <code>keepScroll</code></td>
+</tr>
+<tr>
+<td>紅框框錯元素</td>
+<td>頁面有<strong>隱藏的同名元素</strong>（如收合的快捷面板）</td>
+<td>selector 限定在主要區塊（如 <code>main</code>／<code>.story-layout</code>）</td>
+</tr>
+<tr>
+<td>成交成功卻顯示失敗</td>
+<td>後端在交易提交後清快取，Redis 沒開時拋例外</td>
+<td>清快取失敗只記 warn（FinTechDemo <code>ACCOUNT-CACHE-001</code>）</td>
+</tr>
+<tr>
+<td>跑到一半前端斷線</td>
+<td>重啟某服務時觸發 bootstrap 重啟 Vite</td>
+<td>先把服務都啟好再產生；要可重現的 ID 就整組重啟（H2 記憶體庫回種子）</td>
+</tr>
+<tr>
+<td>MD 目錄點了不跳</td>
+<td>錨點規則與 GitHub 不同</td>
+<td>去標點、<strong>每個</strong>空白換 <code>-</code>（<code>通過 → X</code> 會變 <code>--</code>）</td>
+</tr>
+<tr>
+<td>雙擊 HTML 圖片破圖</td>
+<td>用了 <code>/docs/...</code> 或磁碟絕對路徑</td>
+<td>一律相對路徑（<code>shots/xx.png</code>）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. 與測試的關係</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>何時跑</th>
+<th>進 <code>check</code>？</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.\scripts\check.ps1</code></td>
+<td>每次推版</td>
+<td>✔</td>
+<td>單元＋整合（不開真埠）</td>
+</tr>
+<tr>
+<td><code>.\docs\run-ui-smoke.ps1</code></td>
+<td>畫面有改</td>
+<td>✘</td>
+<td>真開埠驗證 hover 呼叫鏈（TRACE-002／003）</td>
+</tr>
+<tr>
+<td><code>.\docs\run-manual.ps1</code></td>
+<td>畫面有改、要交付文件</td>
+<td>✘</td>
+<td>真開埠產生手冊；<strong>selector 失敗＝畫面改版的訊號</strong></td>
+</tr>
+</tbody></table>
+<p>手冊產生器同時是一個「看得見的 E2E」：跑得完，代表主要流程在真環境走得通。</p>
+<hr>
+<h2>10. 移植到其他專案（Checklist）</h2>
+<ol>
+<li>複製 <code>docs/run-manual.ps1</code>、<code>docs/manual/build-manual.mjs</code>、<code>docs/manual/flows.mjs</code>；若無 <code>docs/ui-smoke/package.json</code>，一併建立（釘 Puppeteer 版本）。</li>
+<li>改 <code>run-manual.ps1</code> 的 <code>$required</code>：列出本專案要 UP 的 health URL。</li>
+<li>改 <code>build-manual.mjs</code> 的 <code>createUi</code>：登入方式、表單 selector、主要表格。</li>
+<li>重寫 <code>flows.mjs</code>：<code>meta</code>（標題、測試帳號）、<code>chapters</code>（系統功能順序）、<code>steps</code>。</li>
+<li>沒有 <code>code-trace.json</code> → 劇本不寫 <code>traceKey</code> 即可。</li>
+<li>前端關鍵按鈕加 <code>data-testid</code>（比 class 穩定）。</li>
+<li><code>-Headed</code> 跑一次確認，再正式產生；README／docs 入口加連結。</li>
+<li><code>.gitignore</code> 排除 <code>docs/ui-smoke/node_modules/</code>；<code>shots/_fail-*.png</code> 不要提交。</li>
+</ol>
+<p>公版規則：EngineeringOS <code>eos-minimal/knowledge/new-project-docs-matrix.md</code> §機制 5。</p>
+<hr>
+<h2>11. 延伸閱讀</h2>
+<ul>
+<li><a href="%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8A.html">操作手冊.html</a>：本機制的產物</li>
+<li><a href="flows.mjs">flows.mjs</a>／<a href="build-manual.mjs">build-manual.mjs</a>：原始碼（註解含【職責】【技巧】【概念】）</li>
+<li><a href="../architecture/testing.html">../architecture/testing.html</a>：測試總表</li>
+<li>Puppeteer 官方文件：<a href="https://pptr.dev/" target="_blank" rel="noopener">https://pptr.dev/</a></li>
+<li>Chrome DevTools Protocol：<a href="https://chromedevtools.github.io/devtools-protocol/" target="_blank" rel="noopener">https://chromedevtools.github.io/devtools-protocol/</a></li>
+</ul>
+
+</main>
+<script>mermaid.initialize({ startOnLoad: true, theme: "base", securityLevel: "loose", flowchart: { htmlLabels: true } });</script>
+</body></html>

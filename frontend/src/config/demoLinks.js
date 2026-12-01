@@ -37,7 +37,9 @@ export const demoLinks = {
   docsTestIntegration: 'http://127.0.0.1:5500/docs/portals/test-reports.html#integration',
   // 同源相對路徑：Vite manualDocs 外掛把 /manual/* 對到 docs/manual（換埠／K8s 前台都不必改）
   manual: '/manual/操作手冊.html',
-  manualGuide: '/manual/截圖技術指導手冊.html'
+  manualGuide: '/manual/截圖技術指導手冊.html',
+  // public/docs/glossary.html（EOS §完整性 C8：頂欄最前）
+  glossary: '/docs/glossary.html'
 };
 
 const MANUAL_START_HINT =
@@ -48,6 +50,15 @@ const MANUAL_START_HINT =
  * kind: external＝先探測再開；spa＝router；panel＝展開 Demo 快捷
  */
 export const navDemoButtons = [
+  {
+    id: 'glossary',
+    label: '名詞小辭典',
+    kind: 'external',
+    href: demoLinks.glossary,
+    probe: demoLinks.glossary,
+    hint: '本倉專有名詞白話表（連結列最前）',
+    startHint: 'npm run dev（Vite）後開 /docs/glossary.html；權威 docs/名詞小辭典.md'
+  },
   {
     id: 'manual',
     label: '操作手冊',
@@ -174,6 +185,7 @@ export const loginDemoGroups = [
   {
     title: '學習文件',
     items: [
+      { label: '名詞小辭典', href: demoLinks.glossary, probe: demoLinks.glossary, startHint: 'Vite public/docs/glossary.html' },
       { label: '操作手冊', href: demoLinks.manual, probe: demoLinks.manual, startHint: MANUAL_START_HINT },
       {
         label: '截圖技術指導',

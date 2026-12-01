@@ -17,7 +17,10 @@ param(
     [switch]$ForceRestart,
     # 覆蓋 platform-run.properties 的 ENABLE_K8S
     [switch]$EnableK8s,
-    [switch]$SkipK8s
+    [switch]$SkipK8s,
+    # 結尾開一次登入頁（預設：非 FromOrder 且可成交時開；FromOrder 永不開，避免重啟 Vite 洗版）
+    [switch]$OpenBrowser,
+    [switch]$NoOpenBrowser
 )
 
 $ErrorActionPreference = "Continue"
@@ -32,11 +35,67 @@ $WantK8s = -not $SkipK8s -and ($EnableK8s -or $PlatformEnableK8s)
 $logs = Join-Path $Root "logs"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $gradlew = Join-Path $Root "gradlew.bat"
+$ensureLockFile = Join-Path $logs "ensure-demo.lock"
+$viteGwMarker = Join-Path $logs "vite-via-gateway.flag"
+$browserOpenedMarker = Join-Path $logs "demo-browser-opened.flag"
+$script:EnsureLockOwned = $false
+
+function Test-PidAlive([int]$ProcId) {
+    if ($ProcId -le 0) { return $false }
+    return $null -ne (Get-Process -Id $ProcId -ErrorAction SilentlyContinue)
+}
+
+function Get-EnsureLockHolder {
+    if (-not (Test-Path $ensureLockFile)) { return 0 }
+    $raw = (Get-Content $ensureLockFile -Raw -ErrorAction SilentlyContinue)
+    if (-not $raw) { return 0 }
+    $holder = 0
+    if (-not [int]::TryParse($raw.Trim(), [ref]$holder)) { return 0 }
+    if (Test-PidAlive $holder) { return $holder }
+    Remove-Item $ensureLockFile -Force -ErrorAction SilentlyContinue
+    return 0
+}
+
+function Enter-EnsureLock {
+    $holder = Get-EnsureLockHolder
+    if ($holder -gt 0 -and $holder -ne $PID) {
+        return $holder
+    }
+    Set-Content -Path $ensureLockFile -Value "$PID" -Encoding ascii
+    $script:EnsureLockOwned = $true
+    return 0
+}
+
+function Release-EnsureLock {
+    if (-not $script:EnsureLockOwned) { return }
+    if ((Test-Path $ensureLockFile) -and ((Get-Content $ensureLockFile -Raw).Trim() -eq "$PID")) {
+        Remove-Item $ensureLockFile -Force -ErrorAction SilentlyContinue
+    }
+    $script:EnsureLockOwned = $false
+}
 
 if ($FromOrder) {
     # Order 背景 LOOP：勿被 javadoc／全模組 test 拖死（過去常被誤認「沒自動修」）
     $SkipTestReports = $true
 }
+
+# 【根修】開啟Demo 與 Order DemoStackBootstrap(-FromOrder) 並行會互殺埠／重開 Vite。
+# 【技巧】鎖被佔時立刻結束（不空等）：FromOrder 交由主 LOOP；手動重跑則提示後 exit 1。
+$lockHolder = Enter-EnsureLock
+if ($lockHolder -gt 0) {
+    if ($FromOrder) {
+        Write-Host "SKIP FromOrder — ensure-demo-links already running (pid=$lockHolder); avoid double restart" -ForegroundColor Yellow
+        exit 0
+    }
+    Write-Host "FAIL ensure lock held by pid=$lockHolder — 勿並行開兩份；等對方結束或刪 logs\ensure-demo.lock" -ForegroundColor Red
+    exit 1
+}
+# ForceRestart＝使用者刻意重拉：清 Vite／瀏覽器標記，本輪只允許各做一次
+if ($ForceRestart) {
+    Remove-Item $viteGwMarker, $browserOpenedMarker -Force -ErrorAction SilentlyContinue
+}
+
+try {
 
 # 低 RAM 根修：清 Daemon；勿設 JAVA_TOOL_OPTIONS（會連 Gradle 一起限死 → 空 log／秒退）
 $env:GRADLE_OPTS = '-Xmx512m -Dorg.gradle.daemon=false'
@@ -410,12 +469,19 @@ $gwUp = Ensure-BootService "gateway" ":gateway:bootRun" "http://127.0.0.1:8080/a
 Ensure-BootService "job-service" ":job-service:bootRun" "http://127.0.0.1:8083/actuator/health" 8083 2 | Out-Null
 Ensure-Docs | Out-Null
 
-# Gateway 就緒後重啟 Vite，讓 Demo 預設走統一入口（不必再手動設 VITE_API_TARGET）
+# Gateway 就緒後：切 Vite 走 :8080。已切過且仍 UP 就不要再 Force（FromOrder／重入會洗瀏覽器＋重開服務）
 Write-Host ""
 Write-Host "== P1b frontend API 入口 ==" -ForegroundColor Cyan
 if ($gwUp) {
-    Write-Host "  Gateway UP → 重啟 Vite，/api 經 :8080" -ForegroundColor Cyan
-    Ensure-Frontend -Attempts 2 -ViaGateway -Force | Out-Null
+    $viteUp = (Test-HttpOk "http://127.0.0.1:5173/login") -or (Test-HttpOk "http://localhost:5173/login")
+    if ($viteUp -and (Test-Path $viteGwMarker)) {
+        Write-Host "  OK frontend already ViaGateway — skip restart" -ForegroundColor Green
+    } else {
+        Write-Host "  Gateway UP → restart Vite once, /api via :8080" -ForegroundColor Cyan
+        if (Ensure-Frontend -Attempts 2 -ViaGateway -Force) {
+            Set-Content -Path $viteGwMarker -Value '8080' -Encoding ascii
+        }
+    }
 } else {
     Write-Host "  WARN Gateway DOWN → 前端維持直連 Order :8081（最短路徑）" -ForegroundColor Yellow
 }
@@ -639,7 +705,24 @@ foreach ($u in $niceProbe) {
     }
 }
 
-Write-TradeReadyBanner | Out-Null
+$tradeReadyNow = Write-TradeReadyBanner
+
+# 只開一次登入頁：Vite 重啟不再自動開；FromOrder 背景 LOOP 永不開（避免與主開啟Demo 重複）
+$shouldOpenBrowser = $false
+if ($OpenBrowser) {
+    $shouldOpenBrowser = $true
+} elseif (-not $NoOpenBrowser -and -not $FromOrder -and $tradeReadyNow) {
+    $shouldOpenBrowser = $true
+}
+if ($shouldOpenBrowser -and $tradeReadyNow) {
+    if (Test-Path $browserOpenedMarker) {
+        Write-Host "  browser already opened this session — skip" -ForegroundColor DarkGray
+    } elseif ((Test-HttpOk "http://127.0.0.1:5173/login") -or (Test-HttpOk "http://localhost:5173/login")) {
+        Write-Host "  Opening login once → http://127.0.0.1:5173/login" -ForegroundColor Green
+        Start-Process "http://127.0.0.1:5173/login"
+        Set-Content -Path $browserOpenedMarker -Value ((Get-Date).ToString('o')) -Encoding ascii
+    }
+}
 
 if ($tradeFail -gt 0) {
     Write-Host "LOOP FAIL: trade-ready 未齊 ($tradeFail)。下一步: .\demo\doctor-demo.ps1 -Fix" -ForegroundColor Red
@@ -655,3 +738,7 @@ if ($bannerFail -gt 0 -or $niceFail -gt 0) {
     Write-Host "LOOP OK: trade-ready + 橫幅全部可連" -ForegroundColor Green
 }
 exit 0
+
+} finally {
+    Release-EnsureLock
+}

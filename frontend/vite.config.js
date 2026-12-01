@@ -14,7 +14,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     host: '127.0.0.1',
-    open: '/login',
+    // 【技巧】預設不自動開瀏覽器。ensure-demo-links 會重啟 Vite（P0→P1b ViaGateway），
+    // 若 open:'/login' 每次重啟都開新分頁。需要時設 VITE_OPEN=1，或由腳本結尾開一次。
+    open: process.env.VITE_OPEN === '1' ? '/login' : false,
     proxy: {
       '/api': {
         target: process.env.VITE_API_TARGET || 'http://localhost:8081',

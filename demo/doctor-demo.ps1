@@ -133,14 +133,17 @@ if (-not $Fix -and -not $FrontendOnly) {
 Write-Host ""
 Write-Host "== 開始修復 ==" -ForegroundColor Cyan
 $ensure = Join-Path $PSScriptRoot 'ensure-demo-links.ps1'
+# 【技巧】doctor 一律 -NoOpenBrowser，避免與 ensure 結尾「開一次登入」重複；要開頁只看本腳本 -OpenBrowser。
 if ($FrontendOnly) {
-    & $ensure -FrontendOnly -SkipDocker -SkipLocust
+    & $ensure -FrontendOnly -SkipDocker -SkipLocust -NoOpenBrowser
 } else {
-    & $ensure
+    & $ensure -NoOpenBrowser
 }
 $code = $LASTEXITCODE
 
-if ($OpenBrowser -or $Fix -or $FrontendOnly) {
+# 【技巧】只有 -OpenBrowser 才開頁。從前 -Fix／-FrontendOnly 也會開 login＋blueprint 兩頁，
+# 與 ensure 重啟 Vite（vite open）疊加會「一直開新網頁」。
+if ($OpenBrowser) {
     Start-Sleep -Seconds 1
     if (Test-HttpOk "http://localhost:$PlatformVitePort/login") {
         Write-Host 'Opening browser...' -ForegroundColor Green

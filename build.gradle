@@ -100,3 +100,32 @@ tasks.register('aggregateJavadoc', Javadoc) {
         destinationDir.mkdirs()
     }
 }
+
+// ─────────────────────────────────────────────────────────────
+// 機密＝.env（EOS knowledge/security.md §機密與 .env SOP）
+// 【職責】任何服務 bootRun 前確保根目錄 .env 存在（無則由 env.example 產生隨機機密；已有只補缺 key）；
+//         所有模組 test 以 D 級假值注入環境變數，check 不需要 .env。
+// 【技巧】Exec 任務型別（Gradle 8.11+ 不建議 project.exec{}）；非 Windows 略過，由 Spring 缺值錯誤訊息指引。
+// 【概念】OS 環境變數優先於 .env，測試注入值不受開發者本機 .env 影響。
+// ─────────────────────────────────────────────────────────────
+tasks.register('initEnv', Exec) {
+    group = 'application'
+    description = 'Create .env from env.example if missing (random secrets; never overwrites)'
+    def script = rootProject.file('scripts/init-env.ps1')
+    onlyIf { script.exists() && org.gradle.internal.os.OperatingSystem.current().isWindows() }
+    workingDir = rootProject.projectDir
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.absolutePath
+}
+
+// D 級測試假值：機密以 test- 開頭；B 級 Demo 帳密沿用文件約定值 password（非機密）
+def testEnv = [
+        APP_JWT_SECRET     : 'test-only-jwt-secret-0123456789abcdefghij',
+        FINTECH_JOB_TOKEN  : 'test-job-token',
+        DEMO_USER_PASSWORD : 'password',
+]
+subprojects {
+    plugins.withId('org.springframework.boot') {
+        tasks.named('bootRun') { dependsOn rootProject.tasks.named('initEnv') }
+    }
+    tasks.withType(Test).configureEach { environment testEnv }
+}

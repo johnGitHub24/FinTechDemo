@@ -9,6 +9,9 @@ server:
   port: 8084
 
 spring:
+  # 機密＝.env（EOS security.md §機密與 .env SOP）：optional＝無檔不報錯；bootRun 工作目錄是模組目錄，故兩層都找；OS 環境變數優先於 .env
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   application:
     name: account-service
   datasource:
@@ -54,7 +57,8 @@ spring:
 app:
   jwt:
     # 【概念】與 order-service 同密鑰：跨服務驗證同一 JWT（Demo 簡化；正式可走 JWKS）
-    secret: "fintech-demo-dev-secret-key-32bytes!!"
+    # A 級機密：來自 .env／環境變數 APP_JWT_SECRET（無預設）
+    secret: ${APP_JWT_SECRET}
     expiration-ms: 86400000
 
 fintech:
@@ -65,7 +69,8 @@ fintech:
     enabled: true
     ttl-seconds: 600
   job:
-    token: demo-job-token
+    # A 級機密：服務間內部 token，來自 .env 的 FINTECH_JOB_TOKEN（無預設）
+    token: ${FINTECH_JOB_TOKEN}
 
 management:
   endpoints:

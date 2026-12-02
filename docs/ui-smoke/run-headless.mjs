@@ -52,12 +52,34 @@ try {
     if (msg.type() === 'error') console.error('BROWSER:', msg.text());
   });
 
+  // 【技巧】等元素定位穩定（捲動動畫、剛重繪的列），避免 hover 落在移動中的座標
+  async function waitStable(el) {
+    let prev = null;
+    for (let i = 0; i < 20; i++) {
+      const cur = JSON.stringify(await el.boundingBox());
+      if (cur === prev) return;
+      prev = cur;
+      await sleep(100);
+    }
+  }
+
   async function hoverAndRead(selector, expectKey, shotName) {
     const el = await page.waitForSelector(selector, { visible: true, timeout: 10000 });
     await el.evaluate((e) => e.scrollIntoView({ block: 'center' }));
-    await sleep(200);
-    await el.hover();
-    await page.waitForSelector(`[data-testid="trace-tip"][data-trace-key="${expectKey}"]`, { visible: true, timeout: 3000 });
+    await waitStable(el);
+    // 【技巧】hover 落空（tooltip 未出現）時先移開滑鼠再重試一次；斷言內容不變，只放寬「觸發時機」
+    let shown = false;
+    for (let attempt = 1; attempt <= 2 && !shown; attempt++) {
+      await el.hover();
+      shown = await page
+        .waitForSelector(`[data-testid="trace-tip"][data-trace-key="${expectKey}"]`, { visible: true, timeout: 2500 })
+        .then(() => true, () => false);
+      if (!shown) {
+        await page.mouse.move(2, 2);
+        await sleep(300);
+      }
+    }
+    if (!shown) throw new Error(`${expectKey}: trace-tip 未出現（已重試 2 次）`);
     const tip = await page.$eval('[data-testid="trace-tip"]', (t) => ({
       paths: t.querySelectorAll('.trace-path').length,
       firstHop: t.querySelector('.trace-chain li code')?.textContent.trim(),

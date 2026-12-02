@@ -14,12 +14,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoDataSeederTest {
 
     /**
-     * CASE FLOW-001：種子交易者／管理員／密碼常數固定。
+     * CASE FLOW-001：種子交易者／管理員帳號常數固定（密碼為 B 級 .env 設定，不再是程式常數）。
      */
     @Test
     void FLOW_001_seedConstants_matchDemoContract() {
         assertThat(DemoDataSeeder.TRADER1).isEqualTo("trader1");
         assertThat(DemoDataSeeder.ADMIN).isEqualTo("admin");
-        assertThat(DemoDataSeeder.DEMO_PASSWORD).isEqualTo("password");
     }
 }

@@ -14,6 +14,7 @@ import com.fintech.demo.order.infrastructure.PositionRepository;
 import com.fintech.demo.order.infrastructure.UserEntity;
 import com.fintech.demo.order.infrastructure.UserRepository;
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,6 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     public static final String TRADER1 = "trader1";
     public static final String ADMIN = "admin";
-    public static final String DEMO_PASSWORD = "password";
 
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
@@ -39,6 +39,8 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final PositionRepository positionRepository;
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
+    /** B 級 Demo 帳密：來自 .env 的 DEMO_USER_PASSWORD（fintech.demo.user-password），程式不再寫死。 */
+    private final String demoPassword;
 
     public DemoDataSeeder(
             UserRepository userRepository,
@@ -46,13 +48,15 @@ public class DemoDataSeeder implements ApplicationRunner {
             OrderRepository orderRepository,
             PositionRepository positionRepository,
             AuditLogRepository auditLogRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            @Value("${fintech.demo.user-password}") String demoPassword) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
         this.orderRepository = orderRepository;
         this.positionRepository = positionRepository;
         this.auditLogRepository = auditLogRepository;
         this.passwordEncoder = passwordEncoder;
+        this.demoPassword = demoPassword;
     }
 
     /**
@@ -107,7 +111,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private UserEntity saveUser(String username, Role role) {
         UserEntity u = new UserEntity();
         u.setUsername(username);
-        u.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
+        u.setPasswordHash(passwordEncoder.encode(demoPassword));
         u.setRole(role);
         return userRepository.save(u);
     }

@@ -15,7 +15,7 @@ ARG MODULE=order-service
 # 【技巧】FROM ... AS build → 後續可用 COPY --from=build 只帶走產物
 # 【概念】編譯工具鏈不必進正式映像，降低攻擊面與體積（十二因子／不可變基礎設施）
 # ---------------------------------------------------------------------------
-FROM gradle:8.5-jdk21-alpine AS build
+FROM gradle:8.5-jdk21-jammy AS build
 # 再次宣告：ARG 不會自動跨 stage 繼承到「可讀變數」語意，每個 stage 要用就要寫
 ARG MODULE
 WORKDIR /build

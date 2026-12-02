@@ -650,7 +650,7 @@ flowchart TB
 flowchart TD
   A["1 Scheduler cron run"] --> B["2 job-service POST + X-Job-Token"]
   B --> C["3 InternalJobController cancel-stale"]
-  C --> D{"4 token equals demo-job-token"}
+  C --> D{"4 token equals fintech.job.token"}
   D -->|no| E["403 reject"]
   D -->|yes| F["5 StaleOrderService cancelStalePending"]
   F --> G["6 find PENDING over 30 min"]
@@ -685,7 +685,7 @@ flowchart TD
     <table>
       <tr><th>項目</th><th>值</th></tr>
       <tr><td>逾時門檻</td><td><code>fintech.job.stale-order-minutes: 30</code></td></tr>
-      <tr><td>內部密鑰</td><td><code>X-Job-Token: demo-job-token</code>（與 JWT 無關）</td></tr>
+      <tr><td>內部密鑰</td><td><code>X-Job-Token: &lt;FINTECH_JOB_TOKEN&gt;</code>（值在 <code>.env</code>；與 JWT 無關）</td></tr>
       <tr><td>Security</td><td><code>/api/internal/jobs/**</code> permitAll，靠 token 擋外部誤打</td></tr>
       <tr><td>Job 失敗</td><td>order 沒起來時 job 只 warn，不讓排程執行緒掛掉</td></tr>
     </table>

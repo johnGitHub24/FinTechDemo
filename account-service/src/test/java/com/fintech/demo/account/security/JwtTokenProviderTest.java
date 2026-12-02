@@ -18,7 +18,7 @@ class JwtTokenProviderTest {
      */
     @Test
     void ACCOUNT_002_blankToken_isInvalid() {
-        JwtTokenProvider provider = new JwtTokenProvider("fintech-demo-dev-secret-key-32bytes!!");
+        JwtTokenProvider provider = new JwtTokenProvider("test-only-jwt-secret-0123456789abcdefghij");
         assertThat(provider.validateToken("")).isFalse();
         assertThat(provider.validateToken("not.a.jwt")).isFalse();
     }

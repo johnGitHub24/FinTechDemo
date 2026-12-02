@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * 【職責】內部 API：Feign 同步入帳、查帳戶（X-Job-Token／X-Internal-Token）。
- * <p>【技巧】兩個 header 擇一等於 demo-job-token 即可，方便 Job 與 order 共用。
+ * <p>【技巧】兩個 header 擇一等於 fintech.job.token（.env 的 FINTECH_JOB_TOKEN）即可，方便 Job 與 order 共用。
  * <p>【概念】permitAll + 自訂 token：避免內部服務再走 JWT 登入。
  */
 @RestController
@@ -31,7 +31,7 @@ public class InternalAccountController {
     public InternalAccountController(
             AccountLedgerService ledgerService,
             AccountQueryService queryService,
-            @Value("${fintech.job.token:demo-job-token}") String jobToken) {
+            @Value("${fintech.job.token}") String jobToken) {
         this.ledgerService = ledgerService;
         this.queryService = queryService;
         this.jobToken = jobToken;

@@ -310,6 +310,7 @@ Vue(:5173) → Gateway(:8080) → order(:8081) / risk(:8082) / account(:8084) / 
 | Compose／Kafka／監控 | 另需 Docker Desktop Ready |
 | kind／kubectl | Docker＋活叢集（與本機 bootRun 搶 RAM，Demo 時可先停 kind） |
 
+**機密＝`.env`（EOS `security.md` §機密與 `.env` SOP）**：根目錄 `env.example` 進 git；`.env`（隱藏、不進 git）由 `scripts/init-env.ps1` 產生，`bootRun` 與 `demo\*.ps1`（經 `platform-env.ps1`）自動確保。A 級機密 `APP_JWT_SECRET`（order 簽發／account 驗證，須相同）、`FINTECH_JOB_TOKEN`（order／account／job 共用）、`GRAFANA_ADMIN_PASSWORD`，yml／compose／Java **無預設值**；B 級 Demo 帳密 `DEMO_USER_PASSWORD`（`env.example` 預設 `password`，文件與 UI Smoke 以此為準）。Compose 自動讀 `.env`；K8s 由 `start-k8s-demo.ps1` 以 `.env` 建 Secret `fintech-secrets`（manifests 不含值）。測試以根 `build.gradle` 注入 `test-` 假值，`check` 不需 `.env`。舊版入庫的 JWT secret／`demo-job-token`／Grafana `admin` 視同外洩，已移除。  
 **常見錯誤**：服務狀態全 DOWN／`insufficient memory` → 關多餘 Docker／kind，再跑 `.\demo\doctor-demo.ps1 -Fix`。勿改業務 Java。  
 **UI**：登入頁「一鍵確保 UP」；Demo 快捷登入前後皆可用（需登入頁會記住 next）。  
 **Demo 劇本**：登入 → Trade 下單 → 成交 → Portal 歷史。

@@ -28,7 +28,7 @@ public class AccountSyncService {
             AccountClient accountClient,
             @Value("${fintech.account.feign-sync:true}") boolean feignSync,
             @Value("${fintech.kafka.enabled:false}") boolean kafkaEnabled,
-            @Value("${fintech.job.token:demo-job-token}") String internalToken) {
+            @Value("${fintech.job.token}") String internalToken) {
         this.accountClient = accountClient;
         this.feignSync = feignSync;
         this.kafkaEnabled = kafkaEnabled;

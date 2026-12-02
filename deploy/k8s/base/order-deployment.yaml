@@ -33,6 +33,10 @@ spec:
           ports:
             - containerPort: 8081
               name: http
+          # 機密＝.env：由 start-k8s-demo.ps1 以 .env 建立 Secret fintech-secrets（本檔不含任何值；EOS security.md §機密與 .env SOP）
+          envFrom:
+            - secretRef:
+                name: fintech-secrets
           env:
             - name: FINTECH_SERVICES_RISK_URL
               value: http://risk-service:8082

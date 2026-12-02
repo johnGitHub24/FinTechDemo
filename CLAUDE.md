@@ -22,6 +22,7 @@
 - Pure：`.\scripts\check.ps1` → `.\gradlew.bat :order-service:bootRun`
 - Demo：`.\開啟Demo.cmd`（本機）／`.\開啟K8sDemo.cmd`（kind；擇一）；腳本指南 `docs/portals/demo-scripts.html`
 - optional-frontend：yes
+- **機密＝`.env`：** 根目錄 `env.example`（進 git）＋`scripts/init-env.ps1`；`bootRun`／`demo\*.ps1`（經 `platform-env.ps1`）自動產生並載入；各服務 yml 以 `${APP_JWT_SECRET}`／`${FINTECH_JOB_TOKEN}`／`${DEMO_USER_PASSWORD}` 引用且無預設；compose 讀 `.env`、K8s 由 `start-k8s-demo.ps1` 建 Secret `fintech-secrets`；測試以根 `build.gradle` 的 `testEnv` 注入假值（EOS `security.md` §機密與 `.env` SOP）
 
 ## 本專案專屬
 

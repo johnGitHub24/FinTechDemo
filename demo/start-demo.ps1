@@ -14,7 +14,7 @@ Write-Host "NOTE: start-demo -> prefer .\開啟Demo.cmd (demo/README.md)" -Foreg
 if ($Minimal -and -not $StartMinimal -and -not $UpInfra) {
     Write-Host "Prefer: .\開啟Demo.cmd"
     Write-Host "Or: risk + order bootRun, then cd frontend; npm run dev"
-    Write-Host "Login: http://localhost:5173/login  trader1 / password"
+    Write-Host "Login: http://localhost:5173/login  trader1 / $DemoPwHint"
     exit 0
 }
 if ($UpInfra) {

@@ -164,7 +164,7 @@ function Start-K8sFrontend {
     $loginUrl = "http://127.0.0.1:$PlatformVitePort/login"
     if (Wait-HttpOk $loginUrl 120) {
         Write-Host "  OK frontend :$PlatformVitePort -> Gateway :$pf" -ForegroundColor Green
-        Write-Host "  Login: $loginUrl  (trader1 / password)" -ForegroundColor Cyan
+        Write-Host "  Login: $loginUrl  (trader1 / $(if ($env:DEMO_USER_PASSWORD) { $env:DEMO_USER_PASSWORD } else { "見 .env DEMO_USER_PASSWORD" }))" -ForegroundColor Cyan
         return $true
     }
     Write-Host "  WARN frontend not ready - tail logs\frontend-k8s-*.err.log" -ForegroundColor Yellow
@@ -333,6 +333,14 @@ function Load-Images([string]$kindCmd) {
 }
 
 function Apply-And-Wait {
+    # 機密＝.env：先確保 namespace，再把 .env 轉成 Secret fintech-secrets（manifests 不含任何值）
+    Write-Step 'kubectl secret fintech-secrets (from .env)'
+    kubectl create namespace $Namespace --dry-run=client -o yaml | kubectl apply -f -
+    if ($LASTEXITCODE -ne 0) { throw 'kubectl create namespace failed' }
+    $envFile = Join-Path $Root '.env'
+    kubectl -n $Namespace create secret generic fintech-secrets "--from-env-file=$envFile" --dry-run=client -o yaml | kubectl apply -f -
+    if ($LASTEXITCODE -ne 0) { throw 'kubectl create secret failed' }
+
     Write-Step 'kubectl apply -k overlays/dev'
     kubectl apply -k $Overlay
     if ($LASTEXITCODE -ne 0) { throw 'kubectl apply failed' }
@@ -361,7 +369,7 @@ function Show-Summary {
     $pf = $PlatformK8sGatewayPfLocal
     $gw = $PlatformGatewayPort
     Write-Host "Browser (after port-forward): http://127.0.0.1:${pf}/actuator/health" -ForegroundColor Cyan
-    Write-Host "Frontend (default): http://127.0.0.1:$PlatformVitePort/login  (trader1 / password)"
+    Write-Host "Frontend (default): http://127.0.0.1:$PlatformVitePort/login  (trader1 / $(if ($env:DEMO_USER_PASSWORD) { $env:DEMO_USER_PASSWORD } else { "見 .env DEMO_USER_PASSWORD" }))"
     Write-Host "Blueprint: http://127.0.0.1:$PlatformVitePort/blueprint#k8s-intellij"
     Write-Host '=========================================' -ForegroundColor Green
 }

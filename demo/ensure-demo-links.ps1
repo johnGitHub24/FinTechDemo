@@ -362,7 +362,7 @@ function Write-TradeReadyBanner {
         ($(if ($risk) { '[UP]' } else { '[DOWN]' })), `
         ($(if ($vite) { '[UP]' } else { '[DOWN]' })))
     if ($order -and $risk -and $vite) {
-        Write-Host "  TRADE-READY OK → http://127.0.0.1:5173/login  (trader1 / password)" -ForegroundColor Green
+        Write-Host "  TRADE-READY OK → http://127.0.0.1:5173/login  (trader1 / $(if ($env:DEMO_USER_PASSWORD) { $env:DEMO_USER_PASSWORD } else { "見 .env DEMO_USER_PASSWORD" }))" -ForegroundColor Green
         return $true
     }
     Write-Host "  TRADE-READY FAIL — 最短可成交尚未齊（先修 Risk/Vite）" -ForegroundColor Red

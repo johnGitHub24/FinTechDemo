@@ -115,6 +115,9 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
       FINTECH_KAFKA_ENABLED: "true"
       FINTECH_REDIS_ENABLED: "true"
+      # 機密來自專案根目錄 .env（compose 自動讀取）；缺值直接報錯，不用字面預設
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?請先執行 .\scripts\init-env.ps1 產生 .env}
+      FINTECH_JOB_TOKEN: ${FINTECH_JOB_TOKEN:?請先執行 .\scripts\init-env.ps1 產生 .env}
     ports:
       - "8084:8084"
     healthcheck:
@@ -152,6 +155,10 @@ services:
       FINTECH_ACCOUNT_FEIGN_SYNC: "false"
       FINTECH_SERVICES_RISK_URL: http://risk-service:8082
       FINTECH_SERVICES_ACCOUNT_URL: http://account-service:8084
+      # 機密／Demo 帳密來自專案根目錄 .env；缺值直接報錯，不用字面預設
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?請先執行 .\scripts\init-env.ps1 產生 .env}
+      FINTECH_JOB_TOKEN: ${FINTECH_JOB_TOKEN:?請先執行 .\scripts\init-env.ps1 產生 .env}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?請先執行 .\scripts\init-env.ps1 產生 .env}
     ports:
       - "8081:8081"
     healthcheck:
@@ -209,7 +216,7 @@ services:
         condition: service_healthy
     environment:
       FINTECH_ORDER_URL: http://order-service:8081
-      FINTECH_JOB_TOKEN: demo-job-token
+      FINTECH_JOB_TOKEN: ${FINTECH_JOB_TOKEN:?請先執行 .\scripts\init-env.ps1 產生 .env}
     ports:
       - "8083:8083"
     profiles:
@@ -259,7 +266,7 @@ services:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?請先執行 .\scripts\init-env.ps1 產生 .env}
       GF_USERS_DEFAULT_THEME: light
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro

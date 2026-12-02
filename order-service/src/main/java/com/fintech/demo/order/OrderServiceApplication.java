@@ -12,7 +12,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
  * <pre>
  * IntelliJ：Run → OrderServiceApplication
  * 前端：cd frontend; npm run dev → http://localhost:5173
- * 帳號：trader1 / password
+ * 帳號：trader1 / 密碼見 .env DEMO_USER_PASSWORD（預設 password）
  * </pre>
  */
 @SpringBootApplication

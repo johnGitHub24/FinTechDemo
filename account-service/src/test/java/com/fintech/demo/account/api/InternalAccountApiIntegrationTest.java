@@ -40,7 +40,7 @@ class InternalAccountApiIntegrationTest {
     void LEDGER_001_internalBuy_deductsCash() throws Exception {
         ledgerService.seedAccount(9001L, new BigDecimal("1000.00"), "TWD");
         mockMvc.perform(post("/api/internal/accounts/9001/apply-trade")
-                        .header("X-Internal-Token", "demo-job-token")
+                        .header("X-Internal-Token", "test-job-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderId":1,"userId":9001,"symbol":"NVDA","side":"BUY","quantity":1,"price":100.00}
@@ -57,7 +57,7 @@ class InternalAccountApiIntegrationTest {
         ledgerService.seedAccount(9002L, new BigDecimal("1000.00"), "TWD");
         ledgerService.seedPosition(9002L, "AAPL", 10, new BigDecimal("150.00"));
         mockMvc.perform(post("/api/internal/accounts/9002/apply-trade")
-                        .header("X-Internal-Token", "demo-job-token")
+                        .header("X-Internal-Token", "test-job-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderId":2,"userId":9002,"symbol":"AAPL","side":"SELL","quantity":1,"price":160.00}
@@ -73,7 +73,7 @@ class InternalAccountApiIntegrationTest {
     void LEDGER_003_insufficientCash_returns422() throws Exception {
         ledgerService.seedAccount(9003L, new BigDecimal("10.00"), "TWD");
         mockMvc.perform(post("/api/internal/accounts/9003/apply-trade")
-                        .header("X-Internal-Token", "demo-job-token")
+                        .header("X-Internal-Token", "test-job-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"orderId":3,"userId":9003,"symbol":"AAPL","side":"BUY","quantity":10,"price":150.00}

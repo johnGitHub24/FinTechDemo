@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 # order-service — 預設 application.yml（local／test 基線）
 # 【職責】下單服務的埠、H2、JPA、Kafka（預設關）、JWT、下游 URL、Actuator／OpenAPI
 # 【技巧】Spring Boot 鬆散綁定：環境變數 FINTECH_KAFKA_ENABLED ↔ fintech.kafka.enabled
@@ -10,6 +10,9 @@ server:
   port: 8081
 
 spring:
+  # 機密＝.env（EOS security.md §機密與 .env SOP）：optional＝無檔不報錯；bootRun 工作目錄是模組目錄，故兩層都找；OS 環境變數優先於 .env
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   application:
     # 【技巧】出現在日誌、Actuator、追蹤；建議與模組名一致
     name: order-service
@@ -61,12 +64,15 @@ spring:
 
 app:
   jwt:
-    # 【技巧】Demo 密鑰寫死方便學習；正式必須來自 Secret／環境變數，且夠長
-    secret: "fintech-demo-dev-secret-key-32bytes!!"
+    # A 級機密：來自 .env／環境變數 APP_JWT_SECRET（無預設；至少 32 字元；須與 account-service 相同）
+    secret: ${APP_JWT_SECRET}
     # 【技巧】86400000 ms＝24h
     expiration-ms: 86400000
 
 fintech:
+  demo:
+    # B 級 Demo 帳密：種子使用者（trader1／admin）登入密碼，來自 .env 的 DEMO_USER_PASSWORD（env.example 預設 password，見文件／截圖）
+    user-password: ${DEMO_USER_PASSWORD}
   cors:
     # 【概念】WebConfig：允許 Vue :5173 直連 order API（Vite proxy 以外的路徑）
     allowed-origins: "http://localhost:5173,http://127.0.0.1:5173"
@@ -94,7 +100,8 @@ fintech:
     stale-order-minutes: 30
     # 【技巧】Spring @Scheduled cron：秒 分 時 日 月 週（六欄，注意與 Linux cron 五欄不同）
     cancel-cron: "0 */1 * * * *"
-    token: demo-job-token
+    # A 級機密：服務間內部 token（order／account／job 共用），來自 .env 的 FINTECH_JOB_TOKEN（無預設）
+    token: ${FINTECH_JOB_TOKEN}
 
 startup:
   info:

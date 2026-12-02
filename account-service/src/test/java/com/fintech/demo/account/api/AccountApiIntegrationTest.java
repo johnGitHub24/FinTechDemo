@@ -30,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AccountApiIntegrationTest {
 
-    private static final String SECRET = "fintech-demo-dev-secret-key-32bytes!!";
+    /** D 級測試假值：須與根 build.gradle testEnv.APP_JWT_SECRET 相同（簽出的 JWT 才會被 account-service 驗證通過）。 */
+    private static final String SECRET = "test-only-jwt-secret-0123456789abcdefghij";
 
     @Autowired
     private MockMvc mockMvc;

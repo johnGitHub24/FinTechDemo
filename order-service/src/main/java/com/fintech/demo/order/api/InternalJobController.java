@@ -25,7 +25,7 @@ public class InternalJobController {
 
     public InternalJobController(
             StaleOrderService staleOrderService,
-            @Value("${fintech.job.token:demo-job-token}") String jobToken) {
+            @Value("${fintech.job.token}") String jobToken) {
         this.staleOrderService = staleOrderService;
         this.jobToken = jobToken;
     }

@@ -19,7 +19,7 @@ class JwtTokenProviderTest {
     @Test
     void JWT_001_generateAndValidate_roundTrip() {
         JwtTokenProvider provider = new JwtTokenProvider(
-                "fintech-demo-dev-secret-key-32bytes!!", 3600_000);
+                "test-only-jwt-secret-0123456789abcdefghij", 3600_000);
         String token = provider.generateToken("trader1", 1L, List.of("ROLE_USER"));
         assertThat(provider.validateToken(token)).isTrue();
         assertThat(provider.getUsername(token)).isEqualTo("trader1");
@@ -33,7 +33,7 @@ class JwtTokenProviderTest {
     @Test
     void JWT_002_invalidToken_shouldFailValidation() {
         JwtTokenProvider provider = new JwtTokenProvider(
-                "fintech-demo-dev-secret-key-32bytes!!", 3600_000);
+                "test-only-jwt-secret-0123456789abcdefghij", 3600_000);
         assertThat(provider.validateToken("not.a.jwt")).isFalse();
     }
 
@@ -44,7 +44,7 @@ class JwtTokenProviderTest {
     @Test
     void SEC_001_FLOW_002_blankToken_isInvalid() {
         JwtTokenProvider provider = new JwtTokenProvider(
-                "fintech-demo-dev-secret-key-32bytes!!", 3600_000);
+                "test-only-jwt-secret-0123456789abcdefghij", 3600_000);
         assertThat(provider.validateToken("")).isFalse();
         assertThat(provider.validateToken(null)).isFalse();
     }

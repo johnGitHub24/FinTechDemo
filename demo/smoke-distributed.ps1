@@ -21,6 +21,11 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 
+# 機密＝.env：載入 DEMO_USER_PASSWORD 等（無 .env 則先產生）
+& (Join-Path $Root 'scripts\init-env.ps1') | Out-Null
+. (Join-Path $Root 'scripts\init-env.ps1')
+Import-DotEnv (Join-Path $Root '.env')
+
 function Test-Port([int]$Port) {
     try {
         $c = New-Object System.Net.Sockets.TcpClient
@@ -95,7 +100,7 @@ if (-not ($orderOk -and $riskOk -and $accountOk)) {
 
 Write-Host "API smoke: login → create → execute → account ..." -ForegroundColor Cyan
 $login = Invoke-RestMethod -Uri http://localhost:8081/api/auth/login -Method POST `
-    -ContentType 'application/json' -Body '{"username":"trader1","password":"password"}'
+    -ContentType 'application/json' -Body (@{ username = 'trader1'; password = $env:DEMO_USER_PASSWORD } | ConvertTo-Json -Compress)
 if (-not $login.token) {
     Write-Host "ERROR: login failed" -ForegroundColor Red
     exit 1

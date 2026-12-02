@@ -229,3 +229,12 @@ function Assert-PlatformImageInKind([string]$ImageRef) {
         ) -join ' '
     }
 }
+
+# 機密＝.env（EOS security.md §機密與 .env SOP）：確保 .env 存在並載入到本程序環境變數
+# （docker compose／smoke 腳本讀取；已存在的 OS 環境變數優先，不覆蓋）。
+$InitEnvScript = Join-Path $ProjectRoot 'scripts\init-env.ps1'
+if (Test-Path $InitEnvScript) {
+    & $InitEnvScript | Out-Null
+    . $InitEnvScript
+    Import-DotEnv (Join-Path $ProjectRoot '.env')
+}

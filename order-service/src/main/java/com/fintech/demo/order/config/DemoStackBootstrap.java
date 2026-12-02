@@ -37,12 +37,16 @@ public class DemoStackBootstrap implements ApplicationListener<ApplicationReadyE
 
     private final boolean skipDocker;
     private final boolean skipLocust;
+    /** 【概念】Demo 種子帳密（來自 .env DEMO_USER_PASSWORD），只用於橫幅顯示，不做任何驗證。 */
+    private final String demoPassword;
 
     public DemoStackBootstrap(
             @Value("${fintech.startup.ensure-skip-docker:false}") boolean skipDocker,
-            @Value("${fintech.startup.ensure-skip-locust:false}") boolean skipLocust) {
+            @Value("${fintech.startup.ensure-skip-locust:false}") boolean skipLocust,
+            @Value("${fintech.demo.user-password}") String demoPassword) {
         this.skipDocker = skipDocker;
         this.skipLocust = skipLocust;
+        this.demoPassword = demoPassword;
     }
 
     /**
@@ -177,7 +181,7 @@ public class DemoStackBootstrap implements ApplicationListener<ApplicationReadyE
     /**
      * 【目的】LOOP 結束後重印橫幅服務狀態（與啟動快照分開）。
      */
-    private static void printStackStatus(PrintStream out) {
+    private void printStackStatus(PrintStream out) {
         boolean order = probe("http://127.0.0.1:8081/actuator/health");
         boolean risk = probe("http://127.0.0.1:8082/actuator/health");
         boolean vite = probe("http://127.0.0.1:5173/login") || probe("http://localhost:5173/login");
@@ -193,7 +197,7 @@ public class DemoStackBootstrap implements ApplicationListener<ApplicationReadyE
         out.println("             Docs [" + up(docs) + "]  Grafana [" + up(grafana) + "]  Prom [" + up(prom)
                 + "]  Locust [" + up(locust) + "]");
         if (order && risk && vite) {
-            out.println("TRADE-READY OK → http://127.0.0.1:5173/login  (trader1 / password)");
+            out.println("TRADE-READY OK → http://127.0.0.1:5173/login  (trader1 / " + demoPassword + ")");
         } else {
             out.println("TRADE-READY FAIL — run: .\\demo\\ensure-demo-links.ps1 -FromOrder");
         }

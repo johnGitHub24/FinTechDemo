@@ -9,6 +9,9 @@ server:
   port: 8083
 
 spring:
+  # 機密＝.env（EOS security.md §機密與 .env SOP）：optional＝無檔不報錯；bootRun 工作目錄是模組目錄，故兩層都找；OS 環境變數優先於 .env
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   application:
     name: job-service
 
@@ -17,7 +20,8 @@ fintech:
   order-url: http://localhost:8081
   job:
     # 【概念】簡單共享密鑰（Demo）；呼叫內部 API 時帶上，降低被外部誤打風險
-    token: demo-job-token
+    # A 級機密：來自 .env 的 FINTECH_JOB_TOKEN（無預設；須與 order／account 相同）
+    token: ${FINTECH_JOB_TOKEN}
     # 【技巧】每分鐘第 0 秒觸發（Spring 六欄 cron）
     cancel-cron: "0 */1 * * * *"
 
